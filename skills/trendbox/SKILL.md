@@ -21,33 +21,40 @@ trendbox measures, you judge. It gives two kinds of evidence:
 
    ```bash
    trendbox hot --tag <country> --json > hot.json
-   jq -r '.data.hot[] | "\(.heat)x of \(.normal)\t\(.source)\t\(.title)\t\(.url)"' hot.json
-   jq -r '.data.unranked[] | "\(.source)\t\(.title)"' hot.json     # news without counts, newest first
+   jq -r '.data.hot[] | "\(.heat)x of \(.normal) \(.unit)\t\(.source)\t\(.title)\t\(.publishedAt)\t\(.url)"' hot.json
+   jq -r '.data.unranked[] | "\(.source)\t\(.title)\t\(.url)"' hot.json     # news without counts, newest first
    ```
 
    Do not filter by keyword: a good story about money may never say so. Take 5 to 8 candidates that suit the audience, and add
    some of your own that a viewer would ask in any month. An idea needs no hot post behind it; the next step tests it.
-3. **Measure each one** in the words a viewer would type, in their language, one after another:
+3. **Measure each one** in the words a viewer would type, in their language, one after another. A plain subject works better than
+   an "A or B" question. It looks at the last 30 days; `--days` changes that.
 
    ```bash
    trendbox find <topic> --json > found.json
-   jq '.data.topic' found.json                                    # {"channels": 17, "hit": 12, "usual": 0.24}
-   jq -r '.data.hot[] | "\(.heat)x of \(.normal)\t\(.count)\t\(.source)\t\(.title)\t\(.url)"' found.json
+   jq '.data.topic | del(.videos)' found.json          # {"channels": 17, "hit": 12, "expected": 4, "pulls": true}
+   jq -r '.data.topic.videos[] | "\(.heat)x of \(.normal)\t\(.count)\t\(.source)\t\(.title)\t\(.url)"' found.json
    ```
 
-   `hit / channels` far above `usual` means that the topic itself pulls viewers. At or below it, the topic does not, however good
-   it sounds: say so and drop it. Under 5 channels nothing can be told: use wider words. Check in the titles that the videos are
-   about the topic. A topic that wins is worth a second wording, to see that it holds.
+   `hit` channels reached twice their normal with the topic; `expected` would have with any other video. `pulls` is true from 3
+   more than expected; less can be chance.
+   - **Read the titles.** When more than about a third are about something else, the number says nothing: use other words.
+   - **Test the ones that pull again**, in two more wordings that you write down before you measure. Keep a topic that pulls in
+     at least two of the three, and report all three. Never try words until one wins.
+   - **No pull** means drop it, however good it sounds, and say so. Under 5 channels, nothing can be told.
+   - About 15 searches are enough for one request. If nothing pulls, that is the answer: say it, and offer the nearest.
 4. **See what the winners share.** Compare the hot titles of the best topics: the question asked, a number, a person, a choice.
    A pattern of three channels or more is a finding; of one channel, it is that channel. Titles are all you have read, so call
    the reason a guess until you have watched one.
-5. **Answer** with the two or three best, each with: the topic, its numbers (`12 of 17 channels, usually 24%`), two links, the
+5. **Answer** with the two or three best, each with: the topic, its numbers (`12 of 17 channels, 4 expected`) in each wording, two links, the
    pattern, and an angle that the winners have not taken. Name what you dropped and why: that saves the person a bad video.
 
 ## Keep in mind
 
 - `heat` compares a post with its own source only; `normal` is what that source usually gets. 60x of a normal of 200 is small.
-- It shows what drew viewers in the past weeks, not that the next video will. Never promise views.
+- It shows what drew viewers on YouTube in the past weeks, not that the next video will, nor that TikTok is the same. Never promise
+  views.
+- A number in a title is a claim. Check it at its source before anyone builds on it.
 - `publishedAt: null` means the age is unknown, and the post may be old. Dates from YouTube are approximate.
 - TikTok posts also have `likes`, `comments`, `shares` and `saves`.
 - For a regular scan, `trendbox hot --new --json` gives only what it has not given before. It remembers all it gives, so save the

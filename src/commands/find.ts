@@ -7,19 +7,24 @@ import { Failure } from "../core/failure.ts";
 import { findNormal } from "../heat.ts";
 import { searchPosts } from "../providers/index.ts";
 import type { Post } from "../providers/provider.ts";
-import { HOT, isRecent, type Ranking, rankPosts, ratePosts } from "./rank.ts";
+import { HOT, isRecent, type RankedPost, type Ranking, rankPosts, ratePosts } from "./rank.ts";
 import { readSources } from "./read.ts";
 
 const SEEN = 1000; // with fewer views, many times the normal of a tiny channel is still nobody
 const SMALL = 100; // a normal under this jumps many times by chance
+const CLEAR = 3; // channels more than expected; one or two more are chance, for a topic is covered by 10 to 20
 
 export interface Topic {
   /** Channels that covered it and whose normal can be told. */
   channels: number;
   /** How many of them reached twice their normal with it, by their middle video when they made several. */
   hit: number;
-  /** The share of their other videos of the same days that did so, from 0 to 1; null when they made no others. */
-  usual: number | null;
+  /** How many would with any video, going by their others of the same days; null when they made no others. */
+  expected: number | null;
+  /** Whether the topic itself draws viewers: clearly more channels reached it than expected. */
+  pulls: boolean;
+  /** Every video that was found about it, hottest first, to see whether they are about it at all. */
+  videos: Pick<RankedPost, "title" | "url" | "source" | "count" | "normal" | "heat">[];
 }
 
 export interface Found extends Ranking {
@@ -67,10 +72,17 @@ function measureTopic(covered: Covered[]): Topic {
     return topic === null ? [] : [{ topic, others: shareOfHot(others, normal) }];
   });
   const usual = shares.map(({ others }) => others).filter((share) => share !== null);
+  const hit = shares.filter(({ topic }) => topic >= 0.5).length;
+  const expected = usual.length ? (usual.reduce((a, b) => a + b) / usual.length) * shares.length : null;
   return {
     channels: shares.length,
-    hit: shares.filter(({ topic }) => topic >= 0.5).length,
-    usual: usual.length ? Math.round((usual.reduce((a, b) => a + b) / usual.length) * 100) / 100 : null,
+    hit,
+    expected: expected === null ? null : Math.round(expected * 10) / 10,
+    pulls: expected !== null && hit - expected >= CLEAR,
+    videos: covered
+      .flatMap(({ source, about, normal }) => ratePosts(source, about, normal))
+      .map(({ title, url, source, count, normal, heat }) => ({ title, url, source, count, normal, heat }))
+      .sort((a, b) => (b.heat ?? 0) - (a.heat ?? 0)),
   };
 }
 

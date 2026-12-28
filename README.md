@@ -1,7 +1,9 @@
 # trendbox
 
-Find the posts that are unusually hot **for their own channel, forum or feed**: in the sources you follow, or about any
-topic. No account, no API key.
+Find out **which topics pull viewers**, and which posts are unusually hot **for their own channel, forum or feed**. For you and
+your agent. No account, no API key.
+
+![trendbox find: home gym pulls viewers, sourdough does not](assets/demo.svg)
 
 A million views is an ordinary day for one channel and a small miracle for another. trendbox compares each post with what
 its own source usually gets, so a forum thread, a TikTok and a Hacker News story can stand in one ranking.
@@ -44,17 +46,21 @@ videos of the same days:
 
 ```text
 $ trendbox find gửi tiết kiệm lãi suất        # savings rates
-TOPIC  8 of 9 channels (89%) reached twice their normal with it; of their other videos, 29% did
+TOPIC  pulls viewers: 8 of 9 channels reached twice their normal with it; with any other video, about 3 would
 
 $ trendbox find nhà ở xã hội                  # social housing
-TOPIC  0 of 16 channels (0%) reached twice their normal with it; of their other videos, 22% did
+TOPIC  no clear pull: 0 of 16 channels reached twice their normal with it; with any other video, about 4 would
 ```
 
 The first topic pulls viewers now; the second is in the news every day and pulls none. Try several topics and compare. You need
 to know no channel, and one worth following goes into your config.
 
 - It searches YouTube, 30 videos a search, without Shorts, and takes 10 to 20 seconds.
-- It is a sample, and YouTube puts what is watched first. Compare topics with each other, and trust 15 channels more than 6.
+- **pulls viewers** needs at least 3 channels more than expected; one or two more can be chance. A channel counts once, by its
+  middle video about the topic, and only when its normal is 100 or more.
+- It is a sample, and YouTube puts what is watched first. Try two or three wordings: a real pull shows in most of them.
+- YouTube is not TikTok. What pulls on one may not on the other.
+- `topic.videos` in the JSON has every video found, so that you can see whether they are about the topic.
 - Search in the language of the viewers. YouTube translates some titles into English.
 - A video under 1,000 views is not listed, but it counts for the topic.
 

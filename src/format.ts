@@ -43,10 +43,11 @@ export function formatConfig({ file, own, sources, tags }: ConfigReport): string
   ].join("\n");
 }
 
-function formatTopic({ channels, hit, usual }: Topic): string {
+function formatTopic({ channels, hit, expected, pulls }: Topic): string {
   if (channels < FEW) return "TOPIC  too few channels covered it to tell how it does";
-  const others = usual === null ? "" : `; of their other videos, ${Math.round(usual * 100)}% did`;
-  return `TOPIC  ${hit} of ${channels} channels (${Math.round((hit / channels) * 100)}%) reached twice their normal with it${others}`;
+  const verdict = pulls ? "pulls viewers" : "no clear pull";
+  const others = expected === null ? "" : `; with any other video, about ${Math.round(expected)} would`;
+  return `TOPIC  ${verdict}: ${hit} of ${channels} channels reached twice their normal with it${others}`;
 }
 
 function formatPart(heading: string, posts: RankedPost[], rest: string): string {
