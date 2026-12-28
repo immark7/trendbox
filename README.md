@@ -77,8 +77,8 @@ Needs Node 24 or later. Until the first release, from a copy of this repository:
 pnpm install && pnpm build && npm install -g .
 ```
 
-TikTok and YouTube are read by [yt-dlp](https://github.com/yt-dlp/yt-dlp). Without one on the PATH, trendbox fetches it on
-first use. What was read is kept for an hour, so that asking again does not ask the sites again. yt-dlp and those copies are in
+TikTok and YouTube are read by [yt-dlp](https://github.com/yt-dlp/yt-dlp). trendbox fetches its official binary on first use
+and looks for a newer one once a day. What was read is kept for an hour, so that asking again does not ask the sites again. yt-dlp and those copies are in
 the user's data folder. `TRENDBOX_HOME` puts everything, the config too, in one folder of your choice.
 
 ## Replies
