@@ -1,7 +1,7 @@
 /** The replies as text for a person. Only here is the reply shortened; the JSON has all of it. */
 
 import type { ConfigReport } from "./commands/config.ts";
-import type { Hot, RankedPost } from "./commands/hot.ts";
+import type { RankedPost, Ranking } from "./commands/rank.ts";
 import type { Failed } from "./commands/read.ts";
 
 const TITLE = 70;
@@ -9,7 +9,7 @@ const ROWS = 20;
 const PER_SOURCE = 3; // of several sources, so that one loud source does not fill the table
 const compact = new Intl.NumberFormat("en", { notation: "compact" });
 
-export function formatHot({ hot, unranked, failed }: Hot): string {
+export function formatRanking({ hot, unranked, failed }: Ranking): string {
   const parts = [
     formatPart("HOT, by times the normal of its own source", hot),
     formatPart("NEW, from sources with too few counts to rank", unranked),

@@ -1,6 +1,7 @@
 # trendbox
 
-Find the posts that are unusually hot **for their own channel, forum or feed**. No account, no API key.
+Find the posts that are unusually hot **for their own channel, forum or feed**: in the sources you follow, or about any
+topic. No account, no API key.
 
 A million views is an ordinary day for one channel and a small miracle for another. trendbox compares each post with what
 its own source usually gets, so a forum thread, a TikTok and a Hacker News story can stand in one ranking.
@@ -17,19 +18,24 @@ HOT, by times the normal of its own source
 ## Use
 
 ```bash
+trendbox find home coffee     # a topic: the YouTube videos that did best for their channel
 trendbox hot                  # every source of your config
 trendbox hot --tag vn,news    # only the sources that have both tags
 trendbox hot <link>           # any link, in no config
 trendbox config               # your sources, their tags, and the file they are in
 ```
 
-| Option of `hot` | Meaning | Default |
+| Option | Meaning | Default |
 | --- | --- | --- |
-| `--tag <tags>` | Only sources that have all these tags | every source |
-| `--days <n>` | Only posts of the last n days | 7 |
+| `--tag <tags>` | `hot` only: sources that have all these tags | every source |
+| `--days <n>` | Only posts of the last n days | 7 for `hot`, 30 for `find` |
 | `--json` | One JSON object, not shortened, for programs and agents | |
 
 The table leaves posts out to stay short: at most 3 a source and 20 a part. The JSON has every hot post and every post without counts.
+
+`find` searches YouTube, reads each channel it meets, and ranks the videos against their own channels, so you need to know no
+channel beforehand. It takes about 15 seconds, and leaves out videos under 1,000 views. Search in the language of the videos you want.
+A channel worth following goes into your config.
 
 ## Your own sources
 

@@ -7,6 +7,16 @@ export interface Provider {
   owns(url: URL): boolean;
   /** The recent posts at `url`, in the site's own order. */
   listPosts(url: URL): Promise<Post[]>;
+  /** How many links the site bears at the same time; 1 when not said. */
+  atOnce?: number;
+  /** Posts about `topic` of the last `days` or a little longer, from anyone; only where a site can be searched. */
+  search?(topic: string, days: number): Promise<Found[]>;
+}
+
+/** A post that was searched for, with the link that lists the like of it from the same channel. */
+export interface Found {
+  post: Post;
+  channel: { name: string; url: string };
 }
 
 export interface Post {

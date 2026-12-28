@@ -1,7 +1,7 @@
 {
   "name": "trendbox",
   "version": "0.1.0",
-  "description": "Find the posts that are unusually hot for their own channel, forum or feed: TikTok, YouTube, Hacker News, Google Trends and RSS, with no key",
+  "description": "Find the posts that are unusually hot for their own channel, forum or feed: TikTok, YouTube, Hacker News, Google Trends and RSS, or by topic, with no key",
   "license": "MIT",
   "author": "Thanh Phan",
   "keywords": [

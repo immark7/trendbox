@@ -9,9 +9,10 @@
 import { readFileSync } from "node:fs";
 import { Command, CommanderError, InvalidArgumentError } from "commander";
 import { showConfig } from "./commands/config.ts";
+import { findTopic } from "./commands/find.ts";
 import { findHot, type HotOptions } from "./commands/hot.ts";
 import { Failure } from "./core/failure.ts";
-import { formatConfig, formatHot } from "./format.ts";
+import { formatConfig, formatRanking } from "./format.ts";
 
 const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as {
   version: string;
@@ -32,7 +33,17 @@ program
   .option("--tag <tags>", "only sources that have all these tags, as in vn,news", toTags, [])
   .option("--days <n>", "only posts of the last n days", toCount, 7)
   .option("--json", "print JSON")
-  .action(async (links: string[], options: HotOptions) => print(await findHot(links, options), formatHot));
+  .action(async (links: string[], options: HotOptions) => print(await findHot(links, options), formatRanking));
+
+program
+  .command("find")
+  .description("show the hottest recent YouTube videos about a topic, from any channel")
+  .argument("<topic...>", "words to search for, in the language of the videos you want")
+  .option("--days <n>", "only videos of the last n days, at most a year", toCount, 30)
+  .option("--json", "print JSON")
+  .action(async (words: string[], options: { days: number }) =>
+    print(await findTopic(words.join(" "), options), formatRanking),
+  );
 
 program
   .command("config")

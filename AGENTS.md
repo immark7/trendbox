@@ -6,7 +6,7 @@ most that go up, and on any circle.
 | Path | Owns |
 | --- | --- |
 | `src/cli.ts`, `src/format.ts` | Arguments, exit codes, JSON; the text for people, the only place that shortens a reply |
-| `src/commands/` | One file a command: `hot.ts`, `config.ts`; `read.ts` reads many sources at once. Knows no site |
+| `src/commands/` | One file a command: `hot.ts`, `find.ts`, `config.ts`; `read.ts` reads many sources at once, `rank.ts` puts posts in order. Knows no site |
 | `src/heat.ts` | The formula. No network, no files |
 | `src/providers/` | One file a site. `provider.ts` is the interface, `index.ts` the list. A provider never imports another; what they share is in `utils/` |
 | `src/core/` | The config, the hour's cache, HTTP, yt-dlp, failures |
@@ -14,6 +14,7 @@ most that go up, and on any circle.
 | `skills/trendbox/` | How an agent uses it |
 
 - **A site is a provider.** What is particular to one site is in its file and nowhere else.
+- **A site that can be searched** gives `search`, and `find` uses it with no other change.
 - **A count is a number or null**, never text and never a guess.
 - **One signal, explained in a sentence.** No blended score.
 - **Check at the edge, once.** `commander` checks arguments, `zod` the config and what a site answers.

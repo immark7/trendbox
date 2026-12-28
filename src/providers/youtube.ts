@@ -1,9 +1,18 @@
 /** A YouTube channel. Its videos and its Shorts are two links, for their views do not compare. */
 
-import { isOn, type Provider } from "./provider.ts";
-import { listChannelPosts } from "./utils/video-channel.ts";
+import { listVideos } from "../core/ytdlp.ts";
+import { type Found, isOn, type Provider } from "./provider.ts";
+import { listChannelPosts, toPost } from "./utils/video-channel.ts";
 
 const CHANNEL = /^\/(@[^/]+|(channel|c|user)\/[^/]+)\/?$/; // the channel's own page, which has no videos of itself
+
+const FOUND = 30; // videos of a search; each new channel among them is read too
+const PERIODS = [
+  [1, 2],
+  [7, 3],
+  [31, 4],
+  [Number.POSITIVE_INFINITY, 5], // a year, the longest there is
+] as const; // days, and YouTube's number for "uploaded within"
 
 export const youtube: Provider = {
   name: "youtube",
@@ -12,4 +21,18 @@ export const youtube: Provider = {
   owns: (url) => isOn(url, "youtube.com") && !url.pathname.startsWith("/feeds/"),
   listPosts: (url) =>
     listChannelPosts(CHANNEL.test(url.pathname) ? `${url.origin}${url.pathname.replace(/\/$/, "")}/videos` : url.href),
+  atOnce: 4,
+  search,
 };
+
+async function search(topic: string, days: number): Promise<Found[]> {
+  const [, period] = PERIODS.find(([most]) => days <= most)!;
+  const filter = Buffer.from([0x12, 4, 8, period, 0x10, 1]).toString("base64"); // no Shorts, uploaded within `period`
+  const query = new URLSearchParams({ search_query: topic, sp: filter });
+  const videos = await listVideos(`https://www.youtube.com/results?${query}`, FOUND);
+  return videos.flatMap((video) => {
+    if (!video.channel_url) return [];
+    const channel = { name: video.channel ?? video.channel_url, url: `${video.channel_url}/videos` };
+    return { post: toPost(video), channel };
+  });
+}

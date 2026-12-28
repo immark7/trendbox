@@ -16,12 +16,14 @@ const Video = z.object({
   /** Seconds since 1970. */
   timestamp: z.number().nullish(),
   view_count: z.number().nullish(),
+  channel: z.string().nullish(),
+  channel_url: z.string().nullish(),
 });
 const Channel = z.object({ entries: z.array(Video) });
 
 export type Video = z.infer<typeof Video>;
 
-/** The newest `limit` videos of the channel at `url`. */
+/** The first `limit` videos that the page at `url` lists: a channel, or a search. */
 export async function listVideos(url: string, limit: number): Promise<Video[]> {
   const program = await ytDlpPath();
   const folder = mkdtempSync(join(dataDir("bin"), ".run-")); // the binary unpacks itself here
