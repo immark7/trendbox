@@ -1,34 +1,54 @@
-/** The replies as text for a person. */
+/** The replies as text for a person. Only here is the reply shortened; the JSON has all of it. */
 
+import type { ConfigReport } from "./commands/config.ts";
 import type { Hot, RankedPost } from "./commands/hot.ts";
 import type { Failed } from "./commands/read.ts";
-import type { List } from "./core/lists.ts";
 
 const TITLE = 70;
+const ROWS = 20;
+const PER_SOURCE = 3; // of several sources, so that one loud source does not fill the table
 const compact = new Intl.NumberFormat("en", { notation: "compact" });
 
 export function formatHot({ hot, unranked, failed }: Hot): string {
   const parts = [
-    hot.length ? `HOT, by times the normal of its own source\n\n${hot.map(formatPost).join("\n")}` : "",
-    unranked.length ? `NEW, from sources with too few counts to rank\n\n${unranked.map(formatPost).join("\n")}` : "",
-    formatFailed(failed),
+    formatPart("HOT, by times the normal of its own source", hot),
+    formatPart("NEW, from sources with too few counts to rank", unranked),
+    failed.map(formatFailed).join("\n"),
   ];
   return parts.filter(Boolean).join("\n\n") || "Nothing stands out right now. Try more --days.";
 }
 
-export function formatLists(lists: List[]): string {
-  return lists
-    .map(({ name, file, links }) => `${name.padEnd(12)}${`${links.length} links`.padEnd(12)}${file}`)
-    .join("\n");
+export function formatConfig({ file, own, sources, tags }: ConfigReport): string {
+  const name = Math.max(...sources.map((source) => source.name.length)) + 2;
+  const tagged = Math.max(...sources.map((source) => source.tags.join(", ").length)) + 2;
+  return [
+    ...sources.map((source) => source.name.padEnd(name) + source.tags.join(", ").padEnd(tagged) + source.url),
+    "",
+    `tags  ${
+      Object.entries(tags)
+        .map(([tag, count]) => `${tag} ${count}`)
+        .join(", ") || "none"
+    }`,
+    `file  ${file}`,
+    ...(own ? [] : ["      this is the default; `trendbox config --init` gives you your own to edit"]),
+  ].join("\n");
+}
+
+function formatPart(heading: string, posts: RankedPost[]): string {
+  if (!posts.length) return "";
+  const bySource = Map.groupBy(posts, ({ source }) => source);
+  const most = bySource.size > 1 ? PER_SOURCE : ROWS;
+  const shown = posts.filter((post) => bySource.get(post.source)!.indexOf(post) < most).slice(0, ROWS);
+  const left = posts.length - shown.length;
+  const more = left ? `\n\n${" ".repeat(32)}${left} more with --json` : "";
+  return `${heading}\n\n${shown.map(formatPost).join("\n")}${more}`;
 }
 
 function formatPost({ heat, count, unit, publishedAt, title, source, url }: RankedPost): string {
   const times = heat === null ? "" : `${heat}x`;
   const counted = count === null ? "" : `${compact.format(count)} ${unit}`;
   const short = title.length > TITLE ? `${title.slice(0, TITLE - 1)}…` : title;
-  const { hostname, pathname } = new URL(source);
-  const place = `${hostname.replace(/^www\./, "")}${pathname.replace(/\/$/, "")}`;
-  return `${times.padStart(7)}  ${counted.padStart(15)}  ${formatAge(publishedAt).padStart(4)}  ${short}\n${" ".repeat(32)}${place}  ${url}`;
+  return `${times.padStart(7)}  ${counted.padStart(15)}  ${formatAge(publishedAt).padStart(4)}  ${short}\n${" ".repeat(32)}${source}  ${url}`;
 }
 
 function formatAge(date: Date | null): string {
@@ -37,8 +57,6 @@ function formatAge(date: Date | null): string {
   return hours < 48 ? `${hours}h` : `${Math.round(hours / 24)}d`;
 }
 
-function formatFailed(failed: Failed[]): string {
-  return failed
-    .map(({ source, message, hint }) => `failed   ${source}\n         ${message}${hint ? `; ${hint}` : ""}`)
-    .join("\n");
+function formatFailed({ source, url, message, hint }: Failed): string {
+  return `failed   ${source}  ${url}\n         ${message}${hint ? `; ${hint}` : ""}`;
 }

@@ -1,8 +1,16 @@
-/** Where trendbox keeps the saved lists and yt-dlp: the user's data folder, or `TRENDBOX_HOME`. */
+/** Where trendbox keeps things: the config in `~/.config/trendbox`, yt-dlp and the cache in the user's data folder. With
+ *  `TRENDBOX_HOME`, everything is in that one folder. */
 
 import { mkdirSync, renameSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
+
+/** The person's own config, which may not exist. */
+export function ownConfigFile(): string {
+  const custom = process.env.TRENDBOX_HOME;
+  const folder = custom ? resolve(custom) : join(process.env.XDG_CONFIG_HOME || join(homedir(), ".config"), "trendbox");
+  return join(folder, "config.yaml");
+}
 
 /** A folder in trendbox's data folder, made when it is missing. */
 export function dataDir(...parts: string[]): string {

@@ -1,0 +1,52 @@
+# The sources trendbox reads.
+#
+#   url    a TikTok or YouTube channel, Hacker News, Google Trends, or any feed
+#   name   what to call it in the results; optional
+#   tags   what `trendbox hot --tag` chooses by; optional, any words. Here: country or language, topics, kind
+
+sources:
+  # Technology, in English
+  - name: Hacker News
+    url: https://news.ycombinator.com
+    tags: [en, tech, forum]
+
+  - name: Lobsters
+    url: https://lobste.rs/rss
+    tags: [en, tech, forum]
+
+  - name: MKBHD
+    url: https://www.youtube.com/@mkbhd
+    tags: [en, tech, creator]
+
+  - name: The Verge
+    url: https://www.theverge.com/rss/index.xml
+    tags: [en, tech, press]
+
+  # Vietnam
+  - name: Theanh28
+    url: https://www.tiktok.com/@theanh28entertainment
+    tags: [vn, news, life, creator]
+
+  - name: BeatVN
+    url: https://www.tiktok.com/@beatvn_official
+    tags: [vn, life, creator]
+
+  - name: VTV24
+    url: https://www.tiktok.com/@vtv24news
+    tags: [vn, news, press]
+
+  - name: VOZ Điểm báo
+    url: https://voz.vn/f/diem-bao.33/index.rss
+    tags: [vn, news, forum]
+
+  - name: Google Trends Vietnam
+    url: https://trends.google.com/trending?geo=VN
+    tags: [vn, search]
+
+  - name: VnExpress
+    url: https://vnexpress.net/rss/tin-noi-bat.rss
+    tags: [vn, news, press]
+
+  - name: Tuổi Trẻ
+    url: https://tuoitre.vn/rss/tin-moi-nhat.rss
+    tags: [vn, news, press]

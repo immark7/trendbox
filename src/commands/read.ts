@@ -1,36 +1,38 @@
-/** Reading many links at once. */
+/** Reading many sources at once. */
 
+import { remember } from "../core/cache.ts";
+import type { Source } from "../core/config.ts";
 import { Failure } from "../core/failure.ts";
 import { listPosts } from "../providers/index.ts";
 import type { Post } from "../providers/provider.ts";
 
 export interface Read {
-  source: string;
+  source: Source;
   posts: Post[];
 }
 
 export interface Failed {
+  /** The name of the source. */
   source: string;
+  url: string;
   message: string;
   hint?: string;
 }
 
-/** Reads every link. One that fails does not stop the others. */
-export async function readSources(sources: string[]): Promise<{ read: Read[]; failed: Failed[] }> {
+/** Reads every source. One that fails does not stop the others. */
+export async function readSources(sources: Source[]): Promise<{ read: Read[]; failed: Failed[] }> {
   const read: Read[] = [];
   const failed: Failed[] = [];
-  const sites = Map.groupBy(sources, (source) => URL.parse(source)?.hostname);
-  // sites at the same time, but the links of one site in turn: TikTok refuses many at once
+  const sites = Map.groupBy(sources, ({ url }) => new URL(url).hostname);
+  // sites at the same time, but the sources of one site in turn: TikTok refuses many at once
   await Promise.all(
     [...sites.values()].map(async (site) => {
       for (const source of site) {
         try {
-          const posts = await listPosts(toUrl(source));
-          if (!posts.length) throw new Failure("source", "no posts there");
-          read.push({ source, posts });
+          read.push({ source, posts: await remember(source.url, () => readPosts(source.url)) });
         } catch (error) {
           if (!(error instanceof Failure) || error.code !== "source") throw error;
-          failed.push({ source, message: error.message, hint: error.hint });
+          failed.push({ source: source.name, url: source.url, message: error.message, hint: error.hint });
         }
       }
     }),
@@ -38,8 +40,8 @@ export async function readSources(sources: string[]): Promise<{ read: Read[]; fa
   return { read, failed };
 }
 
-function toUrl(source: string): URL {
-  const url = URL.parse(source);
-  if (url?.protocol === "https:" || url?.protocol === "http:") return url;
-  throw new Failure("source", `not a link: ${source}`, "a link starts with https://");
+async function readPosts(url: string): Promise<Post[]> {
+  const posts = await listPosts(new URL(url));
+  if (!posts.length) throw new Failure("source", "no posts there");
+  return posts;
 }
