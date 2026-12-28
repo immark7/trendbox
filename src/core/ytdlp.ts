@@ -16,6 +16,10 @@ const Video = z.object({
   /** Seconds since 1970. */
   timestamp: z.number().nullish(),
   view_count: z.number().nullish(),
+  like_count: z.number().nullish(),
+  comment_count: z.number().nullish(),
+  repost_count: z.number().nullish(),
+  save_count: z.number().nullish(),
   channel: z.string().nullish(),
   channel_url: z.string().nullish(),
 });

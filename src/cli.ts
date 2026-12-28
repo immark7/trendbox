@@ -12,7 +12,8 @@ import { showConfig } from "./commands/config.ts";
 import { findTopic } from "./commands/find.ts";
 import { findHot, type HotOptions } from "./commands/hot.ts";
 import { Failure } from "./core/failure.ts";
-import { formatConfig, formatRanking } from "./format.ts";
+import { markSeen } from "./core/seen.ts";
+import { formatConfig, formatRanking, shorten } from "./format.ts";
 
 const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as {
   version: string;
@@ -32,8 +33,15 @@ program
   .argument("[link...]", "a TikTok or YouTube channel, Hacker News, Google Trends, or any feed")
   .option("--tag <tags>", "only sources that have all these tags, as in vn,news", toTags, [])
   .option("--days <n>", "only posts of the last n days", toCount, 7)
+  .option("--new", "only posts that no earlier run with --new showed")
   .option("--json", "print JSON")
-  .action(async (links: string[], options: HotOptions) => print(await findHot(links, options), formatRanking));
+  .action(async (links: string[], options: HotOptions) => {
+    const ranking = await findHot(links, options);
+    print(ranking, formatRanking);
+    // what the table had no room for comes next time
+    const parts = [ranking.hot, ranking.unranked];
+    if (options.new) markSeen(parts.flatMap((posts) => (json ? posts : shorten(posts))));
+  });
 
 program
   .command("find")

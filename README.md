@@ -12,7 +12,9 @@ $ trendbox hot https://www.tiktok.com/@beatvn_official https://news.ycombinator.
 HOT, by times the normal of its own source
 
   12.4x       1.3M views    4d  …
+             normal 105K        …
    3.9x     1.3K points    18h  Pulling up the ladder, locking down the future
+              normal 333        …
 ```
 
 ## Use
@@ -21,6 +23,7 @@ HOT, by times the normal of its own source
 trendbox find home coffee     # a topic: the YouTube videos that did best for their channel
 trendbox hot                  # every source of your config
 trendbox hot --tag vn,news    # only the sources that have both tags
+trendbox hot --new            # only what it has not shown you yet, for a daily look
 trendbox hot <link>           # any link, in no config
 trendbox config               # your sources, their tags, and the file they are in
 ```
@@ -29,6 +32,7 @@ trendbox config               # your sources, their tags, and the file they are 
 | --- | --- | --- |
 | `--tag <tags>` | `hot` only: sources that have all these tags | every source |
 | `--days <n>` | Only posts of the last n days | 7 for `hot`, 30 for `find` |
+| `--new` | `hot` only: posts that no earlier run with `--new` gave. What the table had no room for comes next time | |
 | `--json` | One JSON object, not shortened, for programs and agents | |
 
 The table leaves posts out to stay short: at most 3 a source and 20 a part. The JSON has every hot post and every post without counts.
@@ -69,7 +73,8 @@ link.
 
 - **heat** (`12.4x`): the post's count over the source's normal. The normal is the median count of the *older half* of its
   recent posts, for a post of an hour ago has not gathered its views yet. A post is shown as hot from 2x.
-- **normal**, in the JSON, is that number.
+- **normal** is that number. Read both: 280x of a normal of 200 is still a small video.
+- **likes, comments, shares, saves** are in the JSON where the site lists them: all four for TikTok, comments for Hacker News.
 - Posts of a source with fewer than 10 counts have no heat. They are listed apart, newest first.
 - A forum's feed often dates a thread by its last reply. Where trendbox knows that, the age is `?`, and `--days` cannot
   leave the thread out: a chat thread of many years may then rank high. News boards rank better than chat boards.

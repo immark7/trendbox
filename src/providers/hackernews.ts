@@ -7,7 +7,15 @@ import type { Provider } from "./provider.ts";
 const API = "https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=30";
 
 const FrontPage = z.object({
-  hits: z.array(z.object({ objectID: z.string(), title: z.string(), points: z.number(), created_at_i: z.number() })),
+  hits: z.array(
+    z.object({
+      objectID: z.string(),
+      title: z.string(),
+      points: z.number(),
+      num_comments: z.number().nullish(),
+      created_at_i: z.number(),
+    }),
+  ),
 });
 
 export const hackernews: Provider = {
@@ -22,6 +30,7 @@ export const hackernews: Provider = {
       publishedAt: new Date(hit.created_at_i * 1000),
       count: hit.points,
       unit: "points",
+      comments: hit.num_comments ?? undefined,
     }));
   },
 };

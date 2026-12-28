@@ -15,7 +15,7 @@ export function formatRanking({ hot, unranked, failed }: Ranking): string {
     formatPart("NEW, from sources with too few counts to rank", unranked),
     failed.map(formatFailed).join("\n"),
   ];
-  return parts.filter(Boolean).join("\n\n") || "Nothing stands out right now. Try more --days.";
+  return parts.filter(Boolean).join("\n\n") || "Nothing stands out right now. Try more --days, or `hot` without --new.";
 }
 
 export function formatConfig({ file, own, sources, tags }: ConfigReport): string {
@@ -36,19 +36,28 @@ export function formatConfig({ file, own, sources, tags }: ConfigReport): string
 
 function formatPart(heading: string, posts: RankedPost[]): string {
   if (!posts.length) return "";
-  const bySource = Map.groupBy(posts, ({ source }) => source);
-  const most = bySource.size > 1 ? PER_SOURCE : ROWS;
-  const shown = posts.filter((post) => bySource.get(post.source)!.indexOf(post) < most).slice(0, ROWS);
+  const shown = shorten(posts);
   const left = posts.length - shown.length;
   const more = left ? `\n\n${" ".repeat(32)}${left} more with --json` : "";
   return `${heading}\n\n${shown.map(formatPost).join("\n")}${more}`;
 }
 
-function formatPost({ heat, count, unit, publishedAt, title, source, url }: RankedPost): string {
+/** The posts of one part that the table has room for. */
+export function shorten(posts: RankedPost[]): RankedPost[] {
+  const bySource = Map.groupBy(posts, ({ source }) => source);
+  const most = bySource.size > 1 ? PER_SOURCE : ROWS;
+  return posts.filter((post) => bySource.get(post.source)!.indexOf(post) < most).slice(0, ROWS);
+}
+
+function formatPost({ heat, normal, count, unit, publishedAt, title, source, url }: RankedPost): string {
   const times = heat === null ? "" : `${heat}x`;
   const counted = count === null ? "" : `${compact.format(count)} ${unit}`;
   const short = title.length > TITLE ? `${title.slice(0, TITLE - 1)}…` : title;
-  return `${times.padStart(7)}  ${counted.padStart(15)}  ${formatAge(publishedAt).padStart(4)}  ${short}\n${" ".repeat(32)}${source}  ${url}`;
+  const usual = normal === null ? "" : `normal ${compact.format(normal)}`;
+  return [
+    `${times.padStart(7)}  ${counted.padStart(15)}  ${formatAge(publishedAt).padStart(4)}  ${short}`,
+    `${usual.padStart(24)}        ${source}  ${url}`,
+  ].join("\n");
 }
 
 function formatAge(date: Date | null): string {

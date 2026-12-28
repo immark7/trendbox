@@ -9,7 +9,7 @@ most that go up, and on any circle.
 | `src/commands/` | One file a command: `hot.ts`, `find.ts`, `config.ts`; `read.ts` reads many sources at once, `rank.ts` puts posts in order. Knows no site |
 | `src/heat.ts` | The formula. No network, no files |
 | `src/providers/` | One file a site. `provider.ts` is the interface, `index.ts` the list. A provider never imports another; what they share is in `utils/` |
-| `src/core/` | The config, the hour's cache, HTTP, yt-dlp, failures |
+| `src/core/` | The config, the hour's cache, what `--new` has given, HTTP, yt-dlp, failures |
 | `config.default.yaml` | The default sources. Every link in it must read |
 | `skills/trendbox/` | How an agent uses it |
 

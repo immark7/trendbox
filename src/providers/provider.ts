@@ -27,6 +27,11 @@ export interface Post {
   /** How many `unit`; null when the site does not say. */
   count: number | null;
   unit: "views" | "replies" | "points" | "searches";
+  /** What else the site counts; left out when it does not say. */
+  likes?: number;
+  comments?: number;
+  shares?: number;
+  saves?: number;
 }
 
 /** Whether `url` is on `domain` or a part of it. */
