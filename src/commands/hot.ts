@@ -34,15 +34,9 @@ export interface Hot {
   failed: Failed[];
 }
 
-/** Reads `links`, or the saved list when there are none. */
+/** Reads `links`, or the list when there are none. */
 export async function findHot(links: string[], { list, days, limit }: HotOptions): Promise<Hot> {
   const sources = links.length ? links : readList(list);
-  if (!sources.length)
-    throw new Failure(
-      "usage",
-      `the list '${list}' is empty`,
-      "add a link: trendbox add <link>, or try: trendbox add tech",
-    );
   const { read, failed } = await readSources([...new Set(sources)]);
   if (!read.length) throw new Failure("source", `nothing could be read: ${failed[0]!.message}`, failed[0]!.hint);
 

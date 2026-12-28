@@ -1,4 +1,4 @@
-/** Reading many links at once, shared by the commands. */
+/** Reading many links at once. */
 
 import { Failure } from "../core/failure.ts";
 import { listPosts } from "../providers/index.ts";
@@ -19,14 +19,13 @@ export interface Failed {
 export async function readSources(sources: string[]): Promise<{ read: Read[]; failed: Failed[] }> {
   const read: Read[] = [];
   const failed: Failed[] = [];
-  const links = sources.map((source) => ({ source, url: toUrl(source) }));
-  const sites = Map.groupBy(links, ({ url }) => url.hostname);
+  const sites = Map.groupBy(sources, (source) => URL.parse(source)?.hostname);
   // sites at the same time, but the links of one site in turn: TikTok refuses many at once
   await Promise.all(
     [...sites.values()].map(async (site) => {
-      for (const { source, url } of site) {
+      for (const source of site) {
         try {
-          const posts = await listPosts(url);
+          const posts = await listPosts(toUrl(source));
           if (!posts.length) throw new Failure("source", "no posts there");
           read.push({ source, posts });
         } catch (error) {
@@ -42,5 +41,5 @@ export async function readSources(sources: string[]): Promise<{ read: Read[]; fa
 function toUrl(source: string): URL {
   const url = URL.parse(source);
   if (url?.protocol === "https:" || url?.protocol === "http:") return url;
-  throw new Failure("usage", `not a link: ${source}`, "a link starts with https://");
+  throw new Failure("source", `not a link: ${source}`, "a link starts with https://");
 }

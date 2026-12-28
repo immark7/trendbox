@@ -1,8 +1,8 @@
 /** The replies as text for a person. */
 
-import type { Added } from "./commands/add.ts";
 import type { Hot, RankedPost } from "./commands/hot.ts";
 import type { Failed } from "./commands/read.ts";
+import type { List } from "./core/lists.ts";
 
 const TITLE = 70;
 const compact = new Intl.NumberFormat("en", { notation: "compact" });
@@ -16,14 +16,10 @@ export function formatHot({ hot, unranked, failed }: Hot): string {
   return parts.filter(Boolean).join("\n\n") || "Nothing stands out right now. Try more --days.";
 }
 
-export function formatAdded({ list, file, added, known, failed }: Added): string {
-  const parts = [
-    ...added.map((link) => `added    ${link}`),
-    ...known.map((link) => `known    ${link}`),
-    formatFailed(failed),
-    `List '${list}': ${file}`,
-  ];
-  return parts.filter(Boolean).join("\n");
+export function formatLists(lists: List[]): string {
+  return lists
+    .map(({ name, file, links }) => `${name.padEnd(12)}${`${links.length} links`.padEnd(12)}${file}`)
+    .join("\n");
 }
 
 function formatPost({ heat, count, unit, publishedAt, title, source, url }: RankedPost): string {

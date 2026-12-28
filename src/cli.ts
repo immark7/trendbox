@@ -8,10 +8,10 @@
 
 import { readFileSync } from "node:fs";
 import { Command, CommanderError, InvalidArgumentError } from "commander";
-import { addLinks } from "./commands/add.ts";
 import { findHot, type HotOptions } from "./commands/hot.ts";
 import { Failure } from "./core/failure.ts";
-import { formatAdded, formatHot } from "./format.ts";
+import { findLists } from "./core/lists.ts";
+import { formatHot, formatLists } from "./format.ts";
 
 const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as {
   version: string;
@@ -27,21 +27,19 @@ const program = new Command("trendbox")
 
 program
   .command("hot")
-  .description("show the hottest recent posts of some links, or of a saved list")
+  .description("show the hottest recent posts of some links, or of a list")
   .argument("[link...]", "a TikTok or YouTube channel, Hacker News, Google Trends, or any feed")
-  .option("--list <name>", "the saved list to read when no link is given", toName, "default")
+  .option("--list <name>", "the list to read when no link is given", toName, "default")
   .option("--days <n>", "only posts of the last n days", toCount, 7)
   .option("--limit <n>", "most posts shown", toCount, 20)
   .option("--json", "print JSON")
   .action(async (links: string[], options: HotOptions) => print(await findHot(links, options), formatHot));
 
 program
-  .command("add")
-  .description("remember links in a list; one that cannot be read is not saved")
-  .argument("<link...>", "links, or the name of a ready list: vietnam, tech")
-  .option("--list <name>", "the list to add to", toName, "default")
+  .command("lists")
+  .description("show the lists of links and their files; edit a file to add or remove a link")
   .option("--json", "print JSON")
-  .action(async (links: string[], { list }: { list: string }) => print(await addLinks(links, list), formatAdded));
+  .action(() => print(findLists(), formatLists));
 
 function print<T>(data: T, format: (data: T) => string): void {
   console.log(json ? JSON.stringify({ ok: true, data }) : format(data));

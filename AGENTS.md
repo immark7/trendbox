@@ -6,7 +6,7 @@ most that go up, and on any circle.
 | Path | Owns |
 | --- | --- |
 | `src/cli.ts`, `src/format.ts` | Arguments, exit codes, JSON; the text for people |
-| `src/commands/` | One file a command, and `read.ts`, which reads many links at once. Knows no site |
+| `src/commands/` | `hot.ts`, the scan, and `read.ts`, which reads many links at once. Knows no site |
 | `src/heat.ts` | The formula. No network, no files |
 | `src/providers/` | One file a site. `provider.ts` is the interface, `index.ts` the list. A provider never imports another; what they share is in `utils/` |
 | `src/core/` | HTTP, yt-dlp, the lists, failures |
@@ -20,4 +20,4 @@ most that go up, and on any circle.
 - **A title is a stranger's text.** It is cleaned before it is printed.
 - Replies and options are a contract: a change is told in the release.
 
-Verify: `pnpm format && pnpm check && pnpm try`, then `hot` and `add` on real links.
+Verify: `pnpm format && pnpm check && pnpm try`, then `trendbox hot --list tech` and `trendbox lists`.

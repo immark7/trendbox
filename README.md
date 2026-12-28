@@ -17,20 +17,28 @@ HOT, by times the normal of its own source
 ## Use
 
 ```bash
-trendbox hot <link>                     # look at a link now; nothing is saved
-trendbox add <link> --list cooking      # remember a link
-trendbox hot --list cooking             # scan everything remembered
-trendbox add tech                       # start from a ready list: tech, vietnam
+trendbox hot --list tech      # a ready list: tech, vietnam
+trendbox hot <link>           # any link, with no list
+trendbox lists                # your lists, and where their files are
 ```
+
+To follow your own sources, write their links in a text file, one a line. `trendbox lists` shows the folder:
+
+```text
+# ~/.local/share/trendbox/lists/cooking.txt on Linux
+https://www.youtube.com/@some-cook
+https://a-food-forum.example/index.rss
+```
+
+Then `trendbox hot --list cooking`. A file named `default.txt` is read when no list is named, and one with the name of a ready
+list replaces it. A line that cannot be read is named after the table; the others still show.
 
 | Option of `hot` | Meaning | Default |
 | --- | --- | --- |
-| `--list <name>` | The saved list to scan | `default` |
+| `--list <name>` | The list to scan | `default` |
 | `--days <n>` | Only posts of the last n days | 7 |
 | `--limit <n>` | Most posts shown | 20 |
 | `--json` | One JSON object, for programs and agents | |
-
-A list is a text file, one link a line; `add` prints where it is. Edit it to remove a link.
 
 ## Links it reads
 

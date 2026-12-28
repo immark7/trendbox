@@ -1,7 +1,7 @@
-/** Lists of links, one a line, `#` starts a remark. The person's own are in the data folder and may be edited by hand;
+/** Lists of links, one a line; a line that starts with `#` is a remark. The person writes their own in the data folder;
  *  the ready ones come with trendbox. */
 
-import { appendFileSync, existsSync, readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Failure } from "./failure.ts";
@@ -9,29 +9,39 @@ import { dataDir } from "./storage.ts";
 
 const READY = fileURLToPath(new URL("../../lists/", import.meta.url));
 
-export function listFile(name: string): string {
-  return join(dataDir("lists"), `${name}.txt`);
+export interface List {
+  name: string;
+  file: string;
+  links: string[];
 }
 
-/** The links of the person's list `name`; none when it does not exist yet. */
+/** Every list by its name. The person's own replaces a ready one of the same name. */
+export function findLists(): List[] {
+  const lists = [READY, dataDir("lists")].flatMap(readFolder);
+  return [...new Map(lists.map((list) => [list.name, list])).values()];
+}
+
+/** The links of the list `name`. */
 export function readList(name: string): string[] {
-  const file = listFile(name);
-  return existsSync(file) ? parse(readFileSync(file, "utf8")) : [];
+  const lists = findLists();
+  const links = lists.find((list) => list.name === name)?.links ?? [];
+  if (links.length) return links;
+  const file = join(dataDir("lists"), `${name}.txt`);
+  const others = lists.filter((list) => list.links.length).map((list) => list.name);
+  throw new Failure(
+    "usage",
+    `no links in the list '${name}'`,
+    `write them in ${file}, one a line, or use --list ${others.join(" | ")}`,
+  );
 }
 
-export function saveLink(name: string, url: string): void {
-  const file = listFile(name);
-  // a file edited by hand may not end with a new line
-  const gap = existsSync(file) && !/(^|\n)$/.test(readFileSync(file, "utf8")) ? "\n" : "";
-  appendFileSync(file, `${gap}${url}\n`);
-}
-
-/** The links of the list `name` that comes with trendbox. */
-export function readReadyList(name: string): string[] {
-  const names = readdirSync(READY).map((file) => file.replace(/\.txt$/, ""));
-  if (!names.includes(name))
-    throw new Failure("usage", `'${name}' is neither a link nor a ready list`, `ready lists: ${names.join(", ")}`);
-  return parse(readFileSync(join(READY, `${name}.txt`), "utf8"));
+function readFolder(folder: string): List[] {
+  return readdirSync(folder)
+    .filter((entry) => entry.endsWith(".txt"))
+    .map((entry) => {
+      const file = join(folder, entry);
+      return { name: entry.slice(0, -".txt".length), file, links: parse(readFileSync(file, "utf8")) };
+    });
 }
 
 function parse(text: string): string[] {
