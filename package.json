@@ -1,0 +1,47 @@
+{
+  "name": "trendbox",
+  "version": "0.1.0",
+  "description": "Find the posts that are unusually hot for their own channel, forum or feed: TikTok, YouTube, Hacker News, Google Trends and RSS, with no key",
+  "license": "MIT",
+  "author": "Thanh Phan",
+  "keywords": [
+    "trends",
+    "outliers",
+    "tiktok",
+    "youtube",
+    "hacker-news",
+    "rss",
+    "agents",
+    "cli"
+  ],
+  "type": "module",
+  "packageManager": "pnpm@11.13.1",
+  "engines": {
+    "node": ">=24"
+  },
+  "bin": {
+    "trendbox": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "lists"
+  ],
+  "scripts": {
+    "check": "biome check && tsc",
+    "format": "biome check --write",
+    "try": "node scripts/try-providers.ts",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "commander": "^15.1.0",
+    "entities": "^9.0.0",
+    "feedsmith": "^3.1.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}
