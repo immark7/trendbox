@@ -9,6 +9,8 @@ export interface Provider {
   listPosts(url: URL): Promise<Post[]>;
   /** How many links the site bears at the same time; 1 when not said. */
   atOnce?: number;
+  /** The title of the post at `url` as its author wrote it; only where the site lists titles translated. */
+  readTitle?(url: string): Promise<string>;
   /** Posts about `topic` of the last `days` or a little longer, from anyone; only where a site can be searched. */
   search?(topic: string, days: number): Promise<Found[]>;
 }

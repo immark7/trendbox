@@ -1,5 +1,7 @@
 /** A YouTube channel. Its videos and its Shorts are two links, for their views do not compare. */
 
+import { z } from "zod";
+import { fetchJson } from "../core/http.ts";
 import { listVideos } from "../core/ytdlp.ts";
 import { type Found, isOn, type Provider } from "./provider.ts";
 import { listChannelPosts, toPost } from "./utils/video-channel.ts";
@@ -14,6 +16,8 @@ const PERIODS = [
   [Number.POSITIVE_INFINITY, 5], // a year, the longest there is
 ] as const; // days, and YouTube's number for "uploaded within"
 
+const Embed = z.object({ title: z.string() });
+
 export const youtube: Provider = {
   name: "youtube",
   example: "https://www.youtube.com/@mkbhd",
@@ -22,8 +26,16 @@ export const youtube: Provider = {
   listPosts: (url) =>
     listChannelPosts(CHANNEL.test(url.pathname) ? `${url.origin}${url.pathname.replace(/\/$/, "")}/videos` : url.href),
   atOnce: 4,
+  readTitle,
   search,
 };
+
+/** A list has titles in the language it was asked in, when the author gave a translation; this answer never does. */
+async function readTitle(url: string): Promise<string> {
+  const query = new URLSearchParams({ format: "json", url });
+  const { title } = await fetchJson(`https://www.youtube.com/oembed?${query}`, Embed);
+  return title;
+}
 
 async function search(topic: string, days: number): Promise<Found[]> {
   const [, period] = PERIODS.find(([most]) => days <= most)!;

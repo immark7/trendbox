@@ -6,9 +6,10 @@ import type { Source } from "../core/config.ts";
 import { Failure } from "../core/failure.ts";
 import { findNormal } from "../heat.ts";
 import { searchPosts } from "../providers/index.ts";
-import type { Post } from "../providers/provider.ts";
+import type { Found as FoundPost, Post } from "../providers/provider.ts";
 import { HOT, isRecent, type RankedPost, type Ranking, rankPosts, ratePosts } from "./rank.ts";
 import { readSources } from "./read.ts";
+import { restoreTitles } from "./titles.ts";
 
 const SEEN = 1000; // with fewer views, many times the normal of a tiny channel is still nobody
 const SMALL = 100; // a normal under this jumps many times by chance
@@ -42,7 +43,7 @@ interface Covered {
 
 export async function findTopic(topic: string, { days }: { days: number }): Promise<Found> {
   if (!topic.trim()) throw new Failure("usage", "the topic is empty", "say what to look for");
-  const all = await remember(`find ${days} ${topic}`, () => searchPosts(topic, days));
+  const all = await remember(`find ${days} ${topic}`, () => search(topic, days));
   const found = all.filter(({ post }) => isRecent(post, days));
   if (!found.length) throw new Failure("source", `nothing about '${topic}'`, "try other words, or more --days");
 
@@ -62,6 +63,12 @@ export async function findTopic(topic: string, { days }: { days: number }): Prom
     ),
   );
   return { topic: measureTopic(covered), ...rankPosts(rated, days, failed) };
+}
+
+async function search(topic: string, days: number): Promise<FoundPost[]> {
+  const found = await searchPosts(topic, days);
+  const posts = await restoreTitles(found.map(({ post }) => post));
+  return found.map(({ channel }, at) => ({ channel, post: posts[at]! }));
 }
 
 /** Each channel counts once, so that a busy one does not speak for the topic. */

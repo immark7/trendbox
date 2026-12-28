@@ -60,7 +60,7 @@ function dropRepeats(posts: RankedPost[]): RankedPost[] {
 }
 
 /** One plain line: a title is a stranger's text, and must not steer the terminal. */
-function cleanTitle(title: string): string {
+export function cleanTitle(title: string): string {
   return stripVTControlCharacters(title)
     .replace(/[\p{Cc}\p{Cf}\s]+/gu, " ")
     .trim();

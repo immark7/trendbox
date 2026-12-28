@@ -6,6 +6,7 @@ import { dropSeen } from "../core/seen.ts";
 import { findNormal } from "../heat.ts";
 import { type Ranking, rankPosts, ratePosts } from "./rank.ts";
 import { readSources } from "./read.ts";
+import { restoreTitles } from "./titles.ts";
 
 export interface HotOptions {
   tag: string[];
@@ -21,7 +22,8 @@ export async function findHot(links: string[], { tag: tags, days, new: onlyNew }
   const sources = links.length ? [...new Set(links)].map(toSource) : chooseSources(tags);
   const { read, failed } = await readSources(sources);
   const rated = read.flatMap(({ source, posts }) => ratePosts(source, posts, findNormal(posts)));
-  return rankPosts(onlyNew ? dropSeen(rated) : rated, days, failed);
+  const { hot, unranked } = rankPosts(onlyNew ? dropSeen(rated) : rated, days, failed);
+  return { hot: await restoreTitles(hot), unranked: await restoreTitles(unranked), failed };
 }
 
 /** The sources of the config that have every one of `tags`. */
