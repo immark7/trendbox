@@ -13,7 +13,7 @@ import { findTopic } from "./commands/find.ts";
 import { findHot, type HotOptions } from "./commands/hot.ts";
 import { Failure } from "./core/failure.ts";
 import { markSeen } from "./core/seen.ts";
-import { formatConfig, formatRanking, shorten } from "./format.ts";
+import { formatConfig, formatFound, formatRanking, shorten } from "./format.ts";
 
 const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as {
   version: string;
@@ -37,7 +37,7 @@ program
   .option("--json", "print JSON")
   .action(async (links: string[], options: HotOptions) => {
     const ranking = await findHot(links, options);
-    print(ranking, formatRanking);
+    print(ranking, () => formatRanking(ranking, options.new));
     // what the table had no room for comes next time
     const parts = [ranking.hot, ranking.unranked];
     if (options.new) markSeen(parts.flatMap((posts) => (json ? posts : shorten(posts))));
@@ -45,12 +45,12 @@ program
 
 program
   .command("find")
-  .description("show the hottest recent YouTube videos about a topic, from any channel")
+  .description("show whether a topic does well on YouTube, and its hottest recent videos, from any channel")
   .argument("<topic...>", "words to search for, in the language of the videos you want")
   .option("--days <n>", "only videos of the last n days, at most a year", toCount, 30)
   .option("--json", "print JSON")
   .action(async (words: string[], options: { days: number }) =>
-    print(await findTopic(words.join(" "), options), formatRanking),
+    print(await findTopic(words.join(" "), options), formatFound),
   );
 
 program

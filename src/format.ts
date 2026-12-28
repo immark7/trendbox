@@ -1,6 +1,7 @@
 /** The replies as text for a person. Only here is the reply shortened; the JSON has all of it. */
 
 import type { ConfigReport } from "./commands/config.ts";
+import type { Found, Topic } from "./commands/find.ts";
 import type { RankedPost, Ranking } from "./commands/rank.ts";
 import type { Failed } from "./commands/read.ts";
 
@@ -9,13 +10,21 @@ const ROWS = 20;
 const PER_SOURCE = 3; // of several sources, so that one loud source does not fill the table
 const compact = new Intl.NumberFormat("en", { notation: "compact" });
 
-export function formatRanking({ hot, unranked, failed }: Ranking): string {
+const FEW = 5; // channels; with fewer, how a topic does cannot be told
+
+export function formatFound(found: Found): string {
+  return `${formatTopic(found.topic)}\n\n${formatRanking(found)}`;
+}
+
+/** With `onlyNew`, what there is no room for comes next time. */
+export function formatRanking({ hot, unranked, failed }: Ranking, onlyNew = false): string {
+  const rest = onlyNew ? "more next time, or now with --json" : "more with --json";
   const parts = [
-    formatPart("HOT, by times the normal of its own source", hot),
-    formatPart("NEW, from sources with too few counts to rank", unranked),
+    formatPart("HOT, by times the normal of its own source", hot, rest),
+    formatPart("NEW, from sources with too few counts to rank", unranked, rest),
     failed.map(formatFailed).join("\n"),
   ];
-  return parts.filter(Boolean).join("\n\n") || "Nothing stands out right now. Try more --days, or `hot` without --new.";
+  return parts.filter(Boolean).join("\n\n") || `Nothing ${onlyNew ? "new " : ""}stands out right now. Try more --days.`;
 }
 
 export function formatConfig({ file, own, sources, tags }: ConfigReport): string {
@@ -34,11 +43,17 @@ export function formatConfig({ file, own, sources, tags }: ConfigReport): string
   ].join("\n");
 }
 
-function formatPart(heading: string, posts: RankedPost[]): string {
+function formatTopic({ channels, hit, usual }: Topic): string {
+  if (channels < FEW) return "TOPIC  too few channels covered it to tell how it does";
+  const others = usual === null ? "" : `; of their other videos, ${Math.round(usual * 100)}% did`;
+  return `TOPIC  ${hit} of ${channels} channels (${Math.round((hit / channels) * 100)}%) reached twice their normal with it${others}`;
+}
+
+function formatPart(heading: string, posts: RankedPost[], rest: string): string {
   if (!posts.length) return "";
   const shown = shorten(posts);
   const left = posts.length - shown.length;
-  const more = left ? `\n\n${" ".repeat(32)}${left} more with --json` : "";
+  const more = left ? `\n\n${" ".repeat(32)}${left} ${rest}` : "";
   return `${heading}\n\n${shown.map(formatPost).join("\n")}${more}`;
 }
 

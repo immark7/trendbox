@@ -6,7 +6,8 @@ import type { Post } from "../providers/provider.ts";
 import type { Failed } from "./read.ts";
 
 const DAY = 24 * 3600_000;
-const HOT = 2; // times the normal; under that a post does about as well as its source always does
+/** Times the normal from which a post is hot; under that it does about as well as its source always does. */
+export const HOT = 2;
 
 export interface RankedPost extends Post {
   /** The name of its source. */
@@ -40,13 +41,17 @@ export function ratePosts(source: Source, posts: Post[], normal: number | null):
 
 /** The posts of the last `days`, in order. */
 export function rankPosts(rated: RankedPost[], days: number, failed: Failed[]): Ranking {
-  const oldest = Date.now() - days * DAY;
-  const posts = dropRepeats(rated).filter((post) => !post.publishedAt || +post.publishedAt > oldest);
+  const posts = dropRepeats(rated).filter((post) => isRecent(post, days));
   return {
     hot: posts.filter(({ heat }) => heat !== null && heat >= HOT).sort((a, b) => b.heat! - a.heat!),
     unranked: posts.filter(({ heat }) => heat === null).sort((a, b) => +(b.publishedAt ?? 0) - +(a.publishedAt ?? 0)),
     failed,
   };
+}
+
+/** Of the last `days`, or of an unknown age. */
+export function isRecent({ publishedAt }: Post, days: number): boolean {
+  return !publishedAt || Date.now() - +publishedAt < days * DAY;
 }
 
 /** Two feeds of one site can carry the same post. */

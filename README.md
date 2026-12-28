@@ -20,7 +20,7 @@ HOT, by times the normal of its own source
 ## Use
 
 ```bash
-trendbox find home coffee     # a topic: the YouTube videos that did best for their channel
+trendbox find home coffee     # does this topic pull viewers, and which videos did best?
 trendbox hot                  # every source of your config
 trendbox hot --tag vn,news    # only the sources that have both tags
 trendbox hot --new            # only what it has not shown you yet, for a daily look
@@ -37,9 +37,26 @@ trendbox config               # your sources, their tags, and the file they are 
 
 The table leaves posts out to stay short: at most 3 a source and 20 a part. The JSON has every hot post and every post without counts.
 
-`find` searches YouTube, reads each channel it meets, and ranks the videos against their own channels, so you need to know no
-channel beforehand. It takes about 15 seconds, and leaves out videos under 1,000 views. Search in the language of the videos you want.
-A channel worth following goes into your config.
+## Is a topic worth making?
+
+One hot video may be luck. `find` asks whether a topic lifts **most** channels that cover it, and compares that with their other
+videos of the same days:
+
+```text
+$ trendbox find gửi tiết kiệm lãi suất        # savings rates
+TOPIC  8 of 9 channels (89%) reached twice their normal with it; of their other videos, 29% did
+
+$ trendbox find nhà ở xã hội                  # social housing
+TOPIC  0 of 16 channels (0%) reached twice their normal with it; of their other videos, 22% did
+```
+
+The first topic pulls viewers now; the second is in the news every day and pulls none. Try several topics and compare. You need
+to know no channel, and one worth following goes into your config.
+
+- It searches YouTube, 30 videos a search, without Shorts, and takes 10 to 20 seconds.
+- It is a sample, and YouTube puts what is watched first. Compare topics with each other, and trust 15 channels more than 6.
+- Search in the language of the viewers. YouTube translates some titles into English.
+- A video under 1,000 views is not listed, but it counts for the topic.
 
 ## Your own sources
 

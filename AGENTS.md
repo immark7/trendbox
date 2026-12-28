@@ -16,7 +16,7 @@ most that go up, and on any circle.
 - **A site is a provider.** What is particular to one site is in its file and nowhere else.
 - **A site that can be searched** gives `search`, and `find` uses it with no other change.
 - **A count is a number or null**, never text and never a guess.
-- **One signal, explained in a sentence.** No blended score.
+- **One signal, explained in a sentence.** No blended score. How a topic does is the same signal, counted over channels.
 - **Check at the edge, once.** `commander` checks arguments, `zod` the config and what a site answers.
 - **The config grows by optional fields**, of a source or beside `sources`. A field that exists keeps its name and meaning, and
   so do those of the JSON. A key belongs in an environment variable, never in the config.
