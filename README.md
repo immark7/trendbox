@@ -61,7 +61,7 @@ to know no channel, and one worth following goes into your config.
 - It is a sample, and YouTube puts what is watched first. Try two or three wordings: a real pull shows in most of them.
 - YouTube is not TikTok. What pulls on one may not on the other.
 - `topic.videos` in the JSON has every video found, so that you can see whether they are about the topic.
-- Search in the language of the viewers. YouTube translates some titles into English.
+- Search in the language of the viewers.
 - A video under 1,000 views is not listed, but it counts for the topic.
 
 ## Your own sources

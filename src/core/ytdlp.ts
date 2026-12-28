@@ -12,6 +12,7 @@ const PATIENCE = 60_000; // milliseconds for one channel
 
 const Video = z.object({
   title: z.string().nullish(),
+  description: z.string().nullish(),
   url: z.string(),
   /** Seconds since 1970. */
   timestamp: z.number().nullish(),

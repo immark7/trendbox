@@ -5,9 +5,10 @@ import type { Post } from "../provider.ts";
 
 const NEWEST = 30; // enough for a normal, and one page of the site
 
-export async function listChannelPosts(url: string): Promise<Post[]> {
+/** The newest videos at `url`; `titleOf` says where a site keeps the title, when that is not the usual place. */
+export async function listChannelPosts(url: string, titleOf = ({ title }: Video) => title): Promise<Post[]> {
   const videos = await listVideos(url, NEWEST);
-  return videos.map(toPost);
+  return videos.map((video) => ({ ...toPost(video), title: titleOf(video) ?? "" }));
 }
 
 export function toPost(video: Video): Post {
