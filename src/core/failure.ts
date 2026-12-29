@@ -17,6 +17,13 @@ export class Failure extends Error {
   }
 }
 
+/** The site refuses to be read for now, so its other links are not worth asking either. */
+export class RateLimit extends Failure {
+  constructor() {
+    super("source", "the site limits this machine", "wait an hour; do not retry in a loop");
+  }
+}
+
 /** What went wrong, with the cause that `fetch` keeps apart. */
 export function describeError(error: unknown): string {
   const { message, cause } = error as Error;

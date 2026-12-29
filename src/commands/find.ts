@@ -7,8 +7,8 @@ import { Failure } from "../core/failure.ts";
 import { findNormal } from "../heat.ts";
 import { searchPosts } from "../providers/index.ts";
 import type { Found as FoundPost, Post } from "../providers/provider.ts";
-import { HOT, isRecent, type RankedPost, type Ranking, rankPosts, ratePosts } from "./rank.ts";
-import { readSources } from "./read.ts";
+import { byAge, chooseRecent, HOT, isRecent, type RatedPost, ratePosts } from "./rank.ts";
+import { type Failed, readSources } from "./read.ts";
 import { restoreTitles } from "./titles.ts";
 
 const SEEN = 1000; // with fewer views, many times the normal of a tiny channel is still nobody
@@ -25,11 +25,16 @@ export interface Topic {
   /** Whether the topic itself draws viewers: clearly more channels reached it than expected. */
   pulls: boolean;
   /** Every video that was found about it, hottest first, to see whether they are about it at all. */
-  videos: Pick<RankedPost, "title" | "url" | "source" | "count" | "normal" | "heat">[];
+  videos: Pick<RatedPost, "title" | "url" | "source" | "count" | "normal" | "heat">[];
 }
 
-export interface Found extends Ranking {
+export interface Found {
   topic: Topic;
+  /** Videos about it with at least twice the normal of their channel, hottest first. */
+  hot: RatedPost[];
+  /** Those of channels whose normal cannot be told, newest first. */
+  unranked: RatedPost[];
+  failed: Failed[];
 }
 
 interface Covered {
@@ -62,7 +67,13 @@ export async function findTopic(topic: string, { days }: { days: number }): Prom
       normal,
     ),
   );
-  return { topic: measureTopic(covered), ...rankPosts(rated, days, failed) };
+  const recent = chooseRecent(rated, days);
+  return {
+    topic: measureTopic(covered),
+    hot: recent.filter(({ heat }) => heat !== null && heat >= HOT).sort((a, b) => b.heat! - a.heat!),
+    unranked: recent.filter(({ heat }) => heat === null).sort(byAge),
+    failed,
+  };
 }
 
 async function search(topic: string, days: number): Promise<FoundPost[]> {

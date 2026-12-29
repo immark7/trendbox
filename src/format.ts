@@ -2,7 +2,7 @@
 
 import type { ConfigReport } from "./commands/config.ts";
 import type { Found, Topic } from "./commands/find.ts";
-import type { RankedPost, Ranking } from "./commands/rank.ts";
+import type { RankedPost, Ranking, RatedPost } from "./commands/rank.ts";
 import type { Failed } from "./commands/read.ts";
 
 const TITLE = 70;
@@ -13,18 +13,31 @@ const compact = new Intl.NumberFormat("en", { notation: "compact" });
 const FEW = 5; // channels; with fewer, how a topic does cannot be told
 
 export function formatFound(found: Found): string {
-  return `${formatTopic(found.topic)}\n\n${formatRanking(found)}`;
+  const { topic, hot, unranked, failed } = found;
+  const rest = "more with --json";
+  return joinParts([
+    formatTopic(topic),
+    formatPart("HOT, by times the normal of its own channel", hot, rest) ||
+      "No video about it stands out. Try more --days.",
+    formatPart("NEW, from channels with too few counts to rank", unranked, rest),
+    failed.map(formatFailed).join("\n"),
+  ]);
 }
 
 /** With `onlyNew`, what there is no room for comes next time. */
-export function formatRanking({ hot, unranked, failed }: Ranking, onlyNew = false): string {
+export function formatRanking({ hot, thin, unranked, failed }: Ranking, onlyNew = false): string {
   const rest = onlyNew ? "more next time, or now with --json" : "more with --json";
   const parts = [
-    formatPart("HOT, by times the normal of its own source", hot, rest),
+    formatPart("HOT, the best tenth of each source", hot, rest),
+    thin.length ? `Left out: ${thin.length} with many views and almost no reactions; --json has them` : "",
     formatPart("NEW, from sources with too few counts to rank", unranked, rest),
     failed.map(formatFailed).join("\n"),
   ];
-  return parts.filter(Boolean).join("\n\n") || `Nothing ${onlyNew ? "new " : ""}stands out right now. Try more --days.`;
+  return joinParts(parts) || `Nothing ${onlyNew ? "new " : ""}stands out right now. Try more --days.`;
+}
+
+function joinParts(parts: string[]): string {
+  return parts.filter(Boolean).join("\n\n");
 }
 
 export function formatConfig({ file, own, sources, tags }: ConfigReport): string {
@@ -50,29 +63,31 @@ function formatTopic({ channels, hit, expected, pulls }: Topic): string {
   return `TOPIC  ${verdict}: ${hit} of ${channels} channels reached twice their normal with it${others}`;
 }
 
-function formatPart(heading: string, posts: RankedPost[], rest: string): string {
+function formatPart(heading: string, posts: (RatedPost | RankedPost)[], rest: string): string {
   if (!posts.length) return "";
   const shown = shorten(posts);
   const left = posts.length - shown.length;
-  const more = left ? `\n\n${" ".repeat(32)}${left} ${rest}` : "";
+  const more = left ? `\n\n${" ".repeat(34)}${left} ${rest}` : "";
   return `${heading}\n\n${shown.map(formatPost).join("\n")}${more}`;
 }
 
 /** The posts of one part that the table has room for. */
-export function shorten(posts: RankedPost[]): RankedPost[] {
+export function shorten<T extends RatedPost>(posts: T[]): T[] {
   const bySource = Map.groupBy(posts, ({ source }) => source);
   const most = bySource.size > 1 ? PER_SOURCE : ROWS;
   return posts.filter((post) => bySource.get(post.source)!.indexOf(post) < most).slice(0, ROWS);
 }
 
-function formatPost({ heat, normal, count, unit, publishedAt, title, source, url }: RankedPost): string {
+function formatPost(post: RatedPost | RankedPost): string {
+  const { heat, normal, count, unit, publishedAt, title, source, url } = post;
   const times = heat === null ? "" : `${heat}x`;
+  const rank = "of" in post ? (post.place ? `${post.place} of ${post.of}` : "") : times;
   const counted = count === null ? "" : `${compact.format(count)} ${unit}`;
   const short = title.length > TITLE ? `${title.slice(0, TITLE - 1)}…` : title;
   const usual = normal === null ? "" : `normal ${compact.format(normal)}`;
   return [
-    `${times.padStart(7)}  ${counted.padStart(15)}  ${formatAge(publishedAt).padStart(4)}  ${short}`,
-    `${usual.padStart(24)}        ${source}  ${url}`,
+    `${rank.padStart(9)}  ${counted.padStart(15)}  ${formatAge(publishedAt).padStart(4)}  ${short}`,
+    `${usual.padStart(26)}        ${source}  ${url}`,
   ].join("\n");
 }
 

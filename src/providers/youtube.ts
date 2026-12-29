@@ -4,10 +4,11 @@ import { z } from "zod";
 import { fetchJson } from "../core/http.ts";
 import { listVideos } from "../core/ytdlp.ts";
 import { type Found, isOn, type Provider } from "./provider.ts";
-import { listChannelPosts, toPost } from "./utils/video-channel.ts";
+import { toPost } from "./utils/video-post.ts";
 
 const CHANNEL = /^\/(@[^/]+|(channel|c|user)\/[^/]+)\/?$/; // the channel's own page, which has no videos of itself
 
+const NEWEST = 30; // videos of a channel; enough for a normal, and one page of the site
 const FOUND = 30; // videos of a search; each new channel among them is read too
 const PERIODS = [
   [1, 2],
@@ -23,8 +24,10 @@ export const youtube: Provider = {
   example: "https://www.youtube.com/@mkbhd",
   // a channel's feed is a feed
   owns: (url) => isOn(url, "youtube.com") && !url.pathname.startsWith("/feeds/"),
-  listPosts: (url) =>
-    listChannelPosts(CHANNEL.test(url.pathname) ? `${url.origin}${url.pathname.replace(/\/$/, "")}/videos` : url.href),
+  async listPosts(url) {
+    const list = CHANNEL.test(url.pathname) ? `${url.origin}${url.pathname.replace(/\/$/, "")}/videos` : url.href;
+    return (await listVideos(list, NEWEST)).map(toPost);
+  },
   atOnce: 4,
   readTitle,
   search,

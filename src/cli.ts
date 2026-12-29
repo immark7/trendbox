@@ -21,7 +21,7 @@ const { version } = JSON.parse(readFileSync(new URL("../package.json", import.me
 const json = process.argv.includes("--json");
 
 const program = new Command("trendbox")
-  .description("Find the posts that are unusually hot for their own channel, forum or feed.")
+  .description("Find the posts that did best for their own channel, forum or feed.")
   .version(version, "--version")
   .configureOutput({ writeErr: () => {} })
   .configureHelp({ helpWidth: 100 })
@@ -29,7 +29,7 @@ const program = new Command("trendbox")
 
 program
   .command("hot")
-  .description("show the hottest recent posts of your sources, or of the links you give")
+  .description("show the best recent posts of each of your sources, or of the links you give")
   .argument("[link...]", "a TikTok or YouTube channel, Hacker News, Google Trends, or any feed")
   .option("--tag <tags>", "only sources that have all these tags, as in vn,news", toTags, [])
   .option("--days <n>", "only posts of the last n days", toCount, 7)
@@ -39,8 +39,8 @@ program
     const ranking = await findHot(links, options);
     print(ranking, () => formatRanking(ranking, options.new));
     // what the table had no room for comes next time
-    const parts = [ranking.hot, ranking.unranked];
-    if (options.new) markSeen(parts.flatMap((posts) => (json ? posts : shorten(posts))));
+    const { hot, thin, unranked } = ranking;
+    if (options.new) markSeen(json ? [...hot, ...thin, ...unranked] : [...shorten(hot), ...shorten(unranked)]);
   });
 
 program

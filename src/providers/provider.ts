@@ -7,6 +7,8 @@ export interface Provider {
   owns(url: URL): boolean;
   /** The recent posts at `url`, in the site's own order. */
   listPosts(url: URL): Promise<Post[]>;
+  /** The posts at `url` as they were last read, for when the site refuses; only where they are kept. */
+  recallPosts?(url: URL): Post[];
   /** How many links the site bears at the same time; 1 when not said. */
   atOnce?: number;
   /** The title of the post at `url` as its author wrote it; only where the site lists titles translated. */

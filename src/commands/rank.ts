@@ -1,15 +1,17 @@
-/** Turns posts into the reply of `hot` and `find`: how hot each is, in order. */
+/** Turns posts into the replies of `hot` and `find`: how hot each is, in order. */
 
 import { stripVTControlCharacters } from "node:util";
 import type { Source } from "../core/config.ts";
+import { findNormal, findPlaces, isThin } from "../heat.ts";
 import type { Post } from "../providers/provider.ts";
 import type { Failed } from "./read.ts";
 
 const DAY = 24 * 3600_000;
-/** Times the normal from which a post is hot; under that it does about as well as its source always does. */
+const BEST = 0.1; // the share of its source that a hot post is in
+/** Times the normal from which a post did better than its source always does. */
 export const HOT = 2;
 
-export interface RankedPost extends Post {
+export interface RatedPost extends Post {
   /** The name of its source. */
   source: string;
   sourceUrl: string;
@@ -19,16 +21,25 @@ export interface RankedPost extends Post {
   heat: number | null;
 }
 
+export interface RankedPost extends RatedPost {
+  /** Its place by count among the recent posts of its source, 1 for the best; null when that cannot be told. */
+  place: number | null;
+  /** How many posts were compared. */
+  of: number;
+}
+
 export interface Ranking {
-  /** At least twice the normal of their source, hottest first. */
+  /** In the best tenth of their source and at least twice its normal, the best place first. */
   hot: RankedPost[];
-  /** Those whose heat cannot be told, newest first. */
+  /** Those in the best tenth by views alone, but with almost no reactions; the most viewed first. */
+  thin: RankedPost[];
+  /** Those that cannot be compared, newest first. */
   unranked: RankedPost[];
   failed: Failed[];
 }
 
 /** The `posts` of one source, against its `normal`. */
-export function ratePosts(source: Source, posts: Post[], normal: number | null): RankedPost[] {
+export function ratePosts(source: Source, posts: Post[], normal: number | null): RatedPost[] {
   return posts.map((post) => ({
     ...post,
     title: cleanTitle(post.title),
@@ -39,24 +50,35 @@ export function ratePosts(source: Source, posts: Post[], normal: number | null):
   }));
 }
 
-/** The posts of the last `days`, in order. */
-export function rankPosts(rated: RankedPost[], days: number, failed: Failed[]): Ranking {
-  const posts = dropRepeats(rated).filter((post) => isRecent(post, days));
-  return {
-    hot: posts.filter(({ heat }) => heat !== null && heat >= HOT).sort((a, b) => b.heat! - a.heat!),
-    unranked: posts.filter(({ heat }) => heat === null).sort((a, b) => +(b.publishedAt ?? 0) - +(a.publishedAt ?? 0)),
-    failed,
+/** The posts of one source in the parts of the reply. Views without reactions do not count for what is normal there. */
+export function rankSource(source: Source, all: Post[]): Omit<Ranking, "failed"> {
+  const posts = all.filter((post) => !isThin(post));
+  const normal = findNormal(posts);
+  const rank = (among: Post[]): RankedPost[] => {
+    const { of, place } = findPlaces(among);
+    return ratePosts(source, among, normal).map((post) => ({ ...post, place: place(post), of }));
   };
+  const isBest = ({ place, of }: RankedPost) => place !== null && place <= of * BEST;
+  const ranked = rank(posts);
+  return {
+    hot: ranked.filter((post) => isBest(post) && (post.heat ?? 0) >= HOT),
+    thin: rank(all).filter((post) => isBest(post) && isThin(post)),
+    unranked: ranked.filter(({ heat }) => heat === null),
+  };
+}
+
+/** The posts of the last `days`, each once: two feeds of one site can carry the same post. */
+export function chooseRecent<T extends Post>(posts: T[], days: number): T[] {
+  return [...new Map(posts.map((post) => [post.url, post])).values()].filter((post) => isRecent(post, days));
+}
+
+export function byAge(a: Post, b: Post): number {
+  return +(b.publishedAt ?? 0) - +(a.publishedAt ?? 0);
 }
 
 /** Of the last `days`, or of an unknown age. */
 export function isRecent({ publishedAt }: Post, days: number): boolean {
   return !publishedAt || Date.now() - +publishedAt < days * DAY;
-}
-
-/** Two feeds of one site can carry the same post. */
-function dropRepeats(posts: RankedPost[]): RankedPost[] {
-  return [...new Map(posts.map((post) => [post.url, post])).values()];
 }
 
 /** One plain line: a title is a stranger's text, and must not steer the terminal. */

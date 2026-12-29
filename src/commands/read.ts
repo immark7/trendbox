@@ -2,7 +2,7 @@
 
 import { remember } from "../core/cache.ts";
 import type { Source } from "../core/config.ts";
-import { Failure } from "../core/failure.ts";
+import { Failure, RateLimit } from "../core/failure.ts";
 import { findProvider } from "../providers/index.ts";
 import type { Post } from "../providers/provider.ts";
 
@@ -19,7 +19,8 @@ export interface Failed {
   hint?: string;
 }
 
-/** Reads every source. One that fails does not stop the others, unless all do. */
+/** Reads every source. One that fails does not stop the others, unless all do; but a site that
+ *  refuses is left alone, and what is kept of its sources is used: such a source is both in `read` and in `failed`. */
 export async function readSources(sources: Source[]): Promise<{ read: Read[]; failed: Failed[] }> {
   const read: Read[] = [];
   const failed: Failed[] = [];
@@ -40,7 +41,13 @@ export async function readSources(sources: Source[]): Promise<{ read: Read[]; fa
         read.push({ source, posts: await remember(source.url, () => readPosts(source.url)) });
       } catch (error) {
         if (!(error instanceof Failure) || error.code !== "source") throw error;
-        failed.push({ source: source.name, url: source.url, message: error.message, hint: error.hint });
+        const refused = error instanceof RateLimit;
+        for (const left of refused ? [source, ...waiting] : [source]) {
+          const posts = refused ? (findProvider(left.url).recallPosts?.(new URL(left.url)) ?? []) : [];
+          if (posts.length) read.push({ source: left, posts });
+          const message = posts.length ? `${error.message}; these are its posts of an earlier reading` : error.message;
+          failed.push({ source: left.name, url: left.url, message, hint: error.hint });
+        }
       }
     }
   }

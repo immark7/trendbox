@@ -1,6 +1,6 @@
 # trendbox
 
-Find out **which topics pull viewers**, and which posts are unusually hot **for their own channel, forum or feed**. For you and
+Find out **which topics pull viewers**, and which posts did best **for their own channel, forum or feed**. For you and
 your agent. No account, no API key.
 
 ![trendbox find: home gym pulls viewers, sourdough does not](assets/demo.svg)
@@ -11,12 +11,12 @@ its own source usually gets, so a forum thread, a TikTok and a Hacker News story
 ```text
 $ trendbox hot https://www.tiktok.com/@beatvn_official https://news.ycombinator.com
 
-HOT, by times the normal of its own source
+HOT, the best tenth of each source
 
-  12.4x       1.3M views    4d  …
-             normal 105K        …
-   3.9x     1.3K points    18h  Pulling up the ladder, locking down the future
-              normal 333        …
+ 1 of 30      1.3K points   18h  Pulling up the ladder, locking down the future
+               normal 333        …
+7 of 150       1.3M views    4d  …
+              normal 105K        …
 ```
 
 ## Use
@@ -37,7 +37,7 @@ trendbox config               # your sources, their tags, and the file they are 
 | `--new` | `hot` only: posts that no earlier run with `--new` gave. What the table had no room for comes next time | |
 | `--json` | One JSON object, not shortened, for programs and agents | |
 
-The table leaves posts out to stay short: at most 3 a source and 20 a part. The JSON has every hot post and every post without counts.
+The table leaves posts out to stay short: at most 3 a source and 20 a part. The JSON has all of them.
 
 ## Is a topic worth making?
 
@@ -94,11 +94,17 @@ link.
 
 ## What the numbers mean
 
+- **place** (`3 of 140`): the post's place by count among the recent posts of its own source: the last 150 of a TikTok account,
+  30 of a YouTube channel, all that a feed lists. **Hot** is the best tenth, when it also has at least twice the source's
+  normal. Times the normal alone does not compare: one news account reaches 5x with every tenth post, another 99x.
+- **thin**: posts with views for the best tenth, but under 5 likes, comments and shares together per 1,000 views. Most are
+  advertisements; bought views would look the same, and now and then a real post does. They are listed apart, in the JSON, and
+  do not count for places. Only where the site gives likes, which is TikTok.
 - **heat** (`12.4x`): the post's count over the source's normal. The normal is the median count of the *older half* of its
-  recent posts, for a post of an hour ago has not gathered its views yet. A post is shown as hot from 2x.
+  recent posts, for a post of an hour ago has not gathered its views yet. `find` shows a video as hot from 2x.
 - **normal** is that number. Read both: 280x of a normal of 200 is still a small video.
 - **likes, comments, shares, saves** are in the JSON where the site lists them: all four for TikTok, comments for Hacker News.
-- Posts of a source with fewer than 10 counts have no heat. They are listed apart, newest first.
+- Posts of a source with fewer than 10 counts have no place and no heat. They are listed apart, newest first.
 - A forum's feed often dates a thread by its last reply. Where trendbox knows that, the age is `?`, and `--days` cannot
   leave the thread out: a chat thread of many years may then rank high. News boards rank better than chat boards.
 - YouTube gives only "2 days ago", so its dates are approximate.
@@ -112,8 +118,14 @@ pnpm install && pnpm build && npm install -g .
 ```
 
 TikTok and YouTube are read by [yt-dlp](https://github.com/yt-dlp/yt-dlp). trendbox fetches its official binary on first use
-and looks for a newer one once a day. What was read is kept for an hour, so that asking again does not ask the sites again. yt-dlp and those copies are in
-the user's data folder. `TRENDBOX_HOME` puts everything, the config too, in one folder of your choice.
+and looks for a newer one once a day. What was read is kept for an hour, so that asking again does not ask the sites again.
+
+**TikTok is read slowly**, for it refuses fast reading: about 45 seconds for an account the first time. Its posts are then kept, and
+later runs read only the newest 45, so older ones have the counts of their last reading. When TikTok refuses all the same, trendbox
+leaves its other accounts for that run and uses what it kept of them; `failed` names them all the same.
+
+All of this is in the user's data folder.
+`TRENDBOX_HOME` puts everything, the config too, in one folder of your choice.
 
 ## Replies
 

@@ -3,12 +3,12 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
-import { Failure } from "./failure.ts";
+import { Failure, RateLimit } from "./failure.ts";
 import { run } from "./process.ts";
 import { dataDir } from "./storage.ts";
 import { ytDlpPath } from "./ytdlp-binary.ts";
 
-const PATIENCE = 60_000; // milliseconds for one channel
+const PATIENCE = 180_000; // milliseconds for one channel; 150 posts with pauses take 45 seconds
 
 const Video = z.object({
   title: z.string().nullish(),
@@ -28,20 +28,20 @@ const Channel = z.object({ entries: z.array(Video) });
 
 export type Video = z.infer<typeof Video>;
 
-/** The first `limit` videos that the page at `url` lists: a channel, or a search. */
-export async function listVideos(url: string, limit: number): Promise<Video[]> {
+/** The first `limit` videos that the page at `url` lists: a channel, or a search. `pause` is the seconds between two requests,
+ *  for a site that refuses fast reading. */
+export async function listVideos(url: string, limit: number, pause = 0): Promise<Video[]> {
   const program = await ytDlpPath();
   const folder = mkdtempSync(join(dataDir("bin"), ".run-")); // the binary unpacks itself here
   try {
     const env = { ...process.env, TMPDIR: folder, TEMP: folder, TMP: folder };
     // YouTube gives no date in a list, only "2 days ago", which this option turns into one
     const dates = ["--extractor-args", "youtubetab:approximate_date"];
-    const list = ["--flat-playlist", "--playlist-end", `${limit}`, "-J"];
+    const list = ["--flat-playlist", "--playlist-end", `${limit}`, "--sleep-requests", `${pause}`, "-J"];
     // the person's own yt-dlp settings could change what is printed
     const { code, out, err } = await run(program, ["--ignore-config", ...dates, ...list, "--", url], env, PATIENCE);
-    if (code === null) throw new Failure("source", "yt-dlp took over a minute");
-    if (/HTTP Error 429/.test(err))
-      throw new Failure("source", "the site limits this machine", "wait an hour; do not retry in a loop");
+    if (code === null) throw new Failure("source", "yt-dlp took over three minutes");
+    if (/HTTP Error 429/.test(err)) throw new RateLimit();
     if (code) throw new Failure("source", explain(err));
     const channel = Channel.safeParse(JSON.parse(out));
     if (!channel.success) throw new Failure("source", "not a list of videos", "give the link of a channel");
