@@ -24,7 +24,7 @@ export interface Topic {
   expected: number | null;
   /** Whether the topic itself draws viewers: clearly more channels reached it than expected. */
   pulls: boolean;
-  /** Every video that was found about it, hottest first, to see whether they are about it at all. */
+  /** Every video that counted, hottest first, to see whether they are about it at all. */
   videos: Pick<RatedPost, "title" | "url" | "source" | "count" | "normal" | "heat">[];
 }
 
@@ -49,8 +49,9 @@ interface Covered {
 export async function findTopic(topic: string, { days }: { days: number }): Promise<Found> {
   if (!topic.trim()) throw new Failure("usage", "the topic is empty", "say what to look for");
   const all = await remember(`find ${days} ${topic}`, () => search(topic, days));
-  const found = all.filter(({ post }) => isRecent(post, days));
-  if (!found.length) throw new Failure("source", `nothing about '${topic}'`, "try other words, or more --days");
+  const found = all.filter(({ post }) => isRecent(post, days) && isAbout(post.title, topic));
+  if (!found.length)
+    throw new Failure("source", `nothing about '${topic}'`, "try fewer or other words, or more --days");
 
   const channels = new Map<string, Source>(found.map(({ channel }) => [channel.url, { ...channel, tags: [] }]));
   const { read, failed } = await readSources([...channels.values()]);
@@ -80,6 +81,20 @@ async function search(topic: string, days: number): Promise<FoundPost[]> {
   const found = await searchPosts(topic, days);
   const posts = await restoreTitles(found.map(({ post }) => post));
   return found.map(({ channel }, at) => ({ channel, post: posts[at]! }));
+}
+
+/** Whether `title` has more than half of the words of `topic`: a search with few matches is filled up with popular videos
+ *  about anything. */
+function isAbout(title: string, topic: string): boolean {
+  const said = toWords(title);
+  const asked = [...toWords(topic)];
+  return asked.filter((word) => said.has(word)).length > asked.length / 2;
+}
+
+/** Without accents, for many people leave them out. */
+function toWords(text: string): Set<string> {
+  const plain = text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replaceAll("đ", "d");
+  return new Set(plain.match(/[\p{L}\p{N}]+/gu));
 }
 
 /** Each channel counts once, so that a busy one does not speak for the topic. */

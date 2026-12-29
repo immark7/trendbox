@@ -46,10 +46,10 @@ videos of the same days:
 
 ```text
 $ trendbox find gửi tiết kiệm lãi suất        # savings rates
-TOPIC  pulls viewers: 8 of 9 channels reached twice their normal with it; with any other video, about 3 would
+TOPIC  pulls viewers: 8 of 9 channels reached twice their normal with it; with any other video, about 2 would
 
 $ trendbox find nhà ở xã hội                  # social housing
-TOPIC  no clear pull: 0 of 16 channels reached twice their normal with it; with any other video, about 4 would
+TOPIC  no clear pull: 1 of 14 channels reached twice their normal with it; with any other video, about 4 would
 ```
 
 The first topic pulls viewers now; the second is in the news every day and pulls none. Try several topics and compare. You need
@@ -60,7 +60,9 @@ to know no channel, and one worth following goes into your config.
   middle video about the topic, and only when its normal is 100 or more.
 - It is a sample, and YouTube puts what is watched first. Try two or three wordings: a real pull shows in most of them.
 - YouTube is not TikTok. What pulls on one may not on the other.
-- `topic.videos` in the JSON has every video found, so that you can see whether they are about the topic.
+- With few matches YouTube fills the search with popular videos about anything. Only titles with **more than half of the words**
+  you typed count, with or without accents. So type 2 to 4 plain words: a whole question finds nothing.
+- `topic.videos` in the JSON has every video that counted, so that you can see whether they are about the topic.
 - Search in the language of the viewers.
 - A video under 1,000 views is not listed, but it counts for the topic.
 

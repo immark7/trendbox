@@ -31,7 +31,7 @@ trendbox measures, you judge. It gives two kinds of evidence:
    Do not filter by keyword: a good story about money may never say so. Take 5 to 8 candidates that suit the audience, and add
    some of your own that a viewer would ask in any month. An idea needs no hot post behind it; the next step tests it.
 3. **Measure each one** in the words a viewer would type, in their language, one after another. A plain subject works better than
-   an "A or B" question. It looks at the last 30 days; `--days` changes that.
+   an "A or B" question. Use 2 to 4 words: only videos with more than half of them in the title count. It looks at the last 30 days; `--days` changes that.
 
    ```bash
    trendbox find <topic> --json > found.json
@@ -44,6 +44,7 @@ trendbox measures, you judge. It gives two kinds of evidence:
    - **Read the titles.** When more than about a third are about something else, the number says nothing: use other words.
    - **Test the ones that pull again**, in two more wordings that you write down before you measure. Keep a topic that pulls in
      at least two of the three, and report all three. Never try words until one wins.
+   - **`nothing about`** means that no title has the words: use fewer or other ones before you drop the topic.
    - **No pull** means drop it, however good it sounds, and say so. Under 5 channels, nothing can be told.
    - About 15 searches are enough for one request. If nothing pulls, that is the answer: say it, and offer the nearest.
 4. **See what the winners share.** Compare the hot titles of the best topics: the question asked, a number, a person, a choice.
