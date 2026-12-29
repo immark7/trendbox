@@ -11,6 +11,8 @@ export interface Provider {
   atOnce?: number;
   /** The title of the post at `url` as its author wrote it; only where the site lists titles translated. */
   readTitle?(url: string): Promise<string>;
+  /** What is said in the post at `url`, empty when nothing is; only where it can be read apart from the list. */
+  readText?(url: string): Promise<string>;
   /** Posts about `topic` of the last `days` or a little longer, from anyone; only where a site can be searched. */
   search?(topic: string, days: number): Promise<Found[]>;
 }
@@ -24,6 +26,8 @@ export interface Found {
 export interface Post {
   title: string;
   url: string;
+  /** What it says beside its title: a summary, or the words spoken. Left out while that is not known. */
+  text?: string;
   /** Null when the site does not say. */
   publishedAt: Date | null;
   /** How many `unit`; null when the site does not say. */

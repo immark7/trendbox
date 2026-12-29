@@ -9,6 +9,11 @@ import type { Failed } from "./read.ts";
 
 const DAY = 24 * 3600_000;
 const BEST = 0.1; // the share of its source that a hot post is in
+const WELL = 1 / 3; // the share in which a post did well
+/** Sources that carry a story, from which it is widespread. */
+export const CARRY = 3;
+const DID_WELL = 2; // of them, where it also did well
+const WORDS = 40; // of the text; the rest rarely says more of what it is about
 /** Times the normal from which a post did better than its source always does. */
 export const HOT = 2;
 
@@ -31,6 +36,18 @@ export interface RankedPost extends RatedPost {
   gained: number | null;
 }
 
+/** An event that several sources tell of. */
+export interface Story {
+  /** That of its best placed post. */
+  title: string;
+  /** How many sources carry it. */
+  sources: number;
+  /** In how many of them a post about it is in the best third. */
+  wellIn: number;
+  /** The best placed first, those without a place last. */
+  posts: RankedPost[];
+}
+
 /** A source whose saved posts do not cover all the days asked for. */
 export interface Reach {
   /** The name of the source. */
@@ -41,6 +58,8 @@ export interface Reach {
 }
 
 export interface Ranking {
+  /** Carried by at least 3 sources and well placed in 2; the one that did well in the most sources first. */
+  stories: Story[];
   /** In the best tenth of their source and at least twice its normal, the best place first. */
   hot: RankedPost[];
   /** Those in the best tenth by views alone, but with almost no reactions; the most viewed first. */
@@ -56,6 +75,7 @@ export function ratePosts<T extends Post>(source: Source, posts: T[], normal: nu
   return posts.map((post) => ({
     ...post,
     title: cleanTitle(post.title),
+    text: post.text === undefined ? undefined : cleanTitle(post.text).split(" ", WORDS).join(" "),
     source: source.name,
     sourceUrl: source.url,
     normal,
@@ -63,8 +83,13 @@ export function ratePosts<T extends Post>(source: Source, posts: T[], normal: nu
   }));
 }
 
+interface RankedSource extends Pick<Ranking, "hot" | "thin" | "unranked"> {
+  /** All but the thin ones. */
+  posts: RankedPost[];
+}
+
 /** The posts of one source in the parts of the reply. Views without reactions do not count for what is normal there. */
-export function rankSource(source: Source, all: SavedPost[]): Omit<Ranking, "partial" | "failed"> {
+export function rankSource(source: Source, all: SavedPost[]): RankedSource {
   const posts = all.filter((post) => !isThin(post));
   const normal = findNormal(posts);
   const rank = (among: SavedPost[]): RankedPost[] => {
@@ -76,8 +101,32 @@ export function rankSource(source: Source, all: SavedPost[]): Omit<Ranking, "par
   return {
     hot: ranked.filter((post) => isBest(post) && (post.heat ?? 0) >= HOT),
     thin: rank(all).filter((post) => isBest(post) && isThin(post)),
-    unranked: ranked.filter(({ heat }) => heat === null),
+    unranked: source.confirms ? [] : ranked.filter(({ heat }) => heat === null),
+    posts: ranked,
   };
+}
+
+/** The widespread ones of `groups`, each the posts of one story, in order. Counts are never added up: a view on one site is
+ *  not a reply on another. */
+export function rankStories(groups: RankedPost[][]): Story[] {
+  return groups
+    .map((group) => {
+      const posts = group.sort((a, b) => shareOf(a) - shareOf(b));
+      const wellIn = countSources(posts.filter((post) => shareOf(post) <= WELL));
+      return { title: posts[0]!.title, sources: countSources(posts), wellIn, posts };
+    })
+    .filter(({ sources, wellIn }) => sources >= CARRY && wellIn >= DID_WELL)
+    .sort((a, b) => b.wellIn - a.wellIn || shareOf(a.posts[0]!) - shareOf(b.posts[0]!) || b.sources - a.sources);
+}
+
+/** The share of its source that is placed as well or better; above 1 when it has no place. */
+function shareOf({ place, of }: RankedPost): number {
+  return place === null ? 2 : place / of;
+}
+
+/** By name: the account and the feeds of one paper have the same name, and are one voice. */
+function countSources(posts: RankedPost[]): number {
+  return new Set(posts.map(({ source }) => source)).size;
 }
 
 /** The posts of the last `days`, each once: two feeds of one site can carry the same post. */

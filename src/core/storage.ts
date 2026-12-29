@@ -28,6 +28,7 @@ function userDataDir(): string {
 
 /** Writes `file` in one step, so that a run that is stopped leaves no half of it. */
 export function writeWhole(file: string, bytes: Buffer, mode?: number): void {
-  writeFileSync(`${file}.new`, bytes, { mode });
-  renameSync(`${file}.new`, file);
+  const own = `${file}.${process.pid}.new`; // another run can write the same file at the same time
+  writeFileSync(own, bytes, { mode });
+  renameSync(own, file);
 }

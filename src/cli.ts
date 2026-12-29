@@ -13,7 +13,7 @@ import { findTopic } from "./commands/find.ts";
 import { findHot, type HotOptions } from "./commands/hot.ts";
 import { Failure } from "./core/failure.ts";
 import { markSeen } from "./core/seen.ts";
-import { formatConfig, formatFound, formatRanking, shorten } from "./format.ts";
+import { chooseShown, formatConfig, formatFound, formatRanking, shorten } from "./format.ts";
 
 const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as {
   version: string;
@@ -40,8 +40,10 @@ program
     const ranking = await findHot(links, options);
     print(ranking, () => formatRanking(ranking, options.new));
     // what the table had no room for comes next time
-    const { hot, thin, unranked } = ranking;
-    if (options.new) markSeen(json ? [...hot, ...thin, ...unranked] : [...shorten(hot), ...shorten(unranked)]);
+    const { stories, hot, unranked } = json ? ranking : chooseShown(ranking);
+    const told = stories.flatMap(({ posts }) => posts);
+    if (options.new && json) markSeen([...told, ...hot, ...ranking.thin, ...unranked]);
+    else if (options.new) markSeen([...told, ...shorten(hot), ...shorten(unranked)]);
   });
 
 program

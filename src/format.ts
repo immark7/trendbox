@@ -2,7 +2,7 @@
 
 import type { ConfigReport } from "./commands/config.ts";
 import type { Found, Topic } from "./commands/find.ts";
-import type { RankedPost, Ranking, RatedPost, Reach } from "./commands/rank.ts";
+import type { RankedPost, Ranking, RatedPost, Reach, Story } from "./commands/rank.ts";
 import type { Failed } from "./commands/read.ts";
 
 const TITLE = 70;
@@ -24,10 +24,21 @@ export function formatFound(found: Found): string {
   ]);
 }
 
+/** What the table has room for. A post in one of its stories is not also in `hot`. */
+export function chooseShown({ stories, hot, unranked }: Ranking): Pick<Ranking, "stories" | "hot" | "unranked"> {
+  const shown = stories.slice(0, ROWS);
+  const told = new Set(shown.flatMap(({ posts }) => posts.map(({ url }) => url)));
+  return { stories: shown, hot: hot.filter(({ url }) => !told.has(url)), unranked };
+}
+
 /** With `onlyNew`, what there is no room for comes next time. */
-export function formatRanking({ hot, thin, unranked, partial, failed }: Ranking, onlyNew = false): string {
+export function formatRanking(ranking: Ranking, onlyNew = false): string {
+  const { thin, partial, failed } = ranking;
+  const { stories, hot, unranked } = chooseShown(ranking);
   const rest = onlyNew ? "more next time, or now with --json" : "more with --json";
+  const left = ranking.stories.length - stories.length;
   const posts = [
+    formatStories(stories, left ? `${left} ${rest}` : ""),
     formatPart("HOT, the best tenth of each source", hot, rest),
     thin.length ? `Left out: ${thin.length} with many views and almost no reactions; --json has them` : "",
     formatPart("NEW, from sources with too few counts to rank", unranked, rest),
@@ -83,18 +94,33 @@ function formatPost(post: RatedPost | RankedPost): string {
   const times = heat === null ? "" : `${heat}x`;
   const rank = "of" in post ? (post.place ? `${post.place} of ${post.of}` : "") : times;
   const counted = count === null ? "" : `${compact.format(count)} ${unit}`;
-  const short = title.length > TITLE ? `${title.slice(0, TITLE - 1)}…` : title;
   const usual = normal === null ? "" : `normal ${compact.format(normal)}`;
   return [
-    `${rank.padStart(9)}  ${counted.padStart(15)}  ${formatAge(publishedAt).padStart(4)}  ${short}`,
+    `${rank.padStart(9)}  ${counted.padStart(15)}  ${formatAge(publishedAt).padStart(4)}  ${cut(title)}`,
     `${usual.padStart(26)}        ${source}  ${url}`,
   ].join("\n");
+}
+
+function cut(title: string): string {
+  return title.length > TITLE ? `${title.slice(0, TITLE - 1)}…` : title;
 }
 
 function formatAge(date: Date | null): string {
   if (!date) return "?";
   const hours = Math.max(0, Math.round((Date.now() - +date) / 3600_000));
   return hours < 48 ? `${hours}h` : `${Math.round(hours / 24)}d`;
+}
+
+function formatStories(stories: Story[], more: string): string {
+  if (!stories.length) return "";
+  const rows = stories.map(({ title, sources, wellIn, posts: [best, ...others] }) =>
+    [
+      `${`${wellIn} of ${sources}`.padStart(9)}  best ${best!.place} of ${best!.of}`.padEnd(34) + cut(title),
+      `${" ".repeat(34)}${best!.source}  ${best!.url}  and ${others.length} more`,
+    ].join("\n"),
+  );
+  const heading = "STORIES, by how many of the sources that carry them they did well in";
+  return `${heading}\n\n${rows.join("\n")}${more && `\n\n${" ".repeat(34)}${more}`}`;
 }
 
 function formatReach(partial: Reach[]): string {

@@ -4,8 +4,19 @@ import { readConfig, type Source, toSource } from "../core/config.ts";
 import { Failure } from "../core/failure.ts";
 import { dropSeen } from "../core/seen.ts";
 import { recallPosts, type Saved, savePosts } from "../history.ts";
-import { byAge, chooseRecent, type RankedPost, type Ranking, type Reach, rankSource } from "./rank.ts";
+import { findStories } from "../story.ts";
+import {
+  byAge,
+  CARRY,
+  chooseRecent,
+  type RankedPost,
+  type Ranking,
+  type Reach,
+  rankSource,
+  rankStories,
+} from "./rank.ts";
 import { type Failed, readSources } from "./read.ts";
+import { readTexts } from "./texts.ts";
 import { restoreTitles } from "./titles.ts";
 
 export interface HotOptions {
@@ -27,31 +38,46 @@ export async function findHot(
   if (links.length && tags.length)
     throw new Failure("usage", "a link has no tags", "give links, or --tag for the sources of the config");
   const sources = links.length ? [...new Set(links)].map(toSource) : chooseSources(tags);
-  const failed = onlySaved ? [] : await scan(sources);
+  const failed = onlySaved ? [] : await scan(sources, days);
   const saved = recallPosts(sources, days);
   if (onlySaved) failed.push(...findUnsaved(sources, saved));
-  const ranked = saved.map(({ source, posts }) => rankSource(source, posts));
-  const gather = (part: "hot" | "thin" | "unranked", order: (a: RankedPost, b: RankedPost) => number) => {
-    const recent = chooseRecent(
-      ranked.flatMap((source) => source[part]),
-      days,
-    );
-    return restoreTitles((onlyNew ? dropSeen(recent) : recent).sort(order));
-  };
+  const ranked = rankSaved(saved, days);
+  const give = (posts: RankedPost[]) => restoreTitles(onlyNew ? dropSeen(posts) : posts);
+  const stories = rankStories(findStories(ranked.posts));
   return {
-    hot: await gather("hot", (a, b) => a.place! / a.of - b.place! / b.of || b.heat! - a.heat!),
-    thin: await gather("thin", (a, b) => b.count! - a.count!),
-    unranked: await gather("unranked", byAge),
+    // one that goes on is given again as long as it has a new post
+    stories: onlyNew ? stories.filter(({ posts }) => dropSeen(posts).length) : stories,
+    hot: await give(ranked.hot),
+    thin: await give(ranked.thin),
+    unranked: await give(ranked.unranked),
     partial: findPartial(saved, days),
     failed,
   };
 }
 
-/** Reads the sources and saves what they list. */
-async function scan(sources: Source[]): Promise<Failed[]> {
+/** Reads the sources and saves what they list, and what is said in their hot posts. */
+async function scan(sources: Source[], days: number): Promise<Failed[]> {
   const { read, failed } = await readSources(sources);
   savePosts(read);
-  return failed;
+  if (sources.length < CARRY) return failed; // the text is for stories, and these can have none
+  const { hot } = rankSaved(recallPosts(sources, days), days);
+  return [...failed, ...(await readTexts(hot))];
+}
+
+/** The posts of the last `days` in the parts of the reply, each in its order. */
+function rankSaved(saved: Saved[], days: number) {
+  const ranked = saved.map(({ source, posts }) => rankSource(source, posts));
+  const gather = (part: "hot" | "thin" | "unranked" | "posts") =>
+    chooseRecent(
+      ranked.flatMap((source) => source[part]),
+      days,
+    );
+  return {
+    hot: gather("hot").sort((a, b) => a.place! / a.of - b.place! / b.of || b.heat! - a.heat!),
+    thin: gather("thin").sort((a, b) => b.count! - a.count!),
+    unranked: gather("unranked").sort(byAge),
+    posts: gather("posts"),
+  };
 }
 
 function findUnsaved(sources: Source[], saved: Saved[]): Failed[] {
@@ -66,7 +92,7 @@ function findUnsaved(sources: Source[], saved: Saved[]): Failed[] {
 function findPartial(saved: Saved[], days: number): Reach[] {
   const [start, today] = [toDay(Date.now() - days * DAY), toDay(Date.now())];
   return saved
-    .filter(({ since, until }) => since > start || until < today)
+    .filter(({ source, since, until }) => !source.confirms && (since > start || until < today))
     .map(({ source, since, until }) => ({ source: source.name, since, until }));
 }
 

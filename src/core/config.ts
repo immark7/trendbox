@@ -14,8 +14,14 @@ const DEFAULT = fileURLToPath(new URL("../../config.default.yaml", import.meta.u
 const Url = z.url({ protocol: /^https?$/, error: "not a link; one starts with https://" });
 const Tag = z.string().regex(/^[\p{L}\p{N}_-]+$/u, "a tag is one word: letters, digits, '_' and '-'");
 const Source = z
-  .strictObject({ url: Url, name: z.string().min(1).optional(), tags: z.array(Tag).default([]) })
-  .transform(({ url, name, tags }) => ({ name: name ?? shorten(url), url, tags }));
+  .strictObject({
+    url: Url,
+    name: z.string().min(1).optional(),
+    tags: z.array(Tag).default([]),
+    /** Its posts only add to the stories of others; alone they are not shown. */
+    confirms: z.boolean().optional(),
+  })
+  .transform(({ name, ...source }) => ({ name: name ?? shorten(source.url), ...source }));
 const Sources = z.array(Source).min(1, "there are no sources").superRefine(refuseRepeats);
 const Config = z.strictObject({ sources: Sources });
 

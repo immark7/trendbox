@@ -80,7 +80,7 @@
       }
     },
     {
-      "includes": ["src/heat.ts"],
+      "includes": ["src/heat.ts", "src/story.ts"],
       "linter": {
         "rules": {
           "style": {
@@ -90,7 +90,7 @@
                 "patterns": [
                   {
                     "group": ["./commands/**", "./core/**", "./providers/index.ts"],
-                    "message": "heat only calculates"
+                    "message": "these only calculate"
                   }
                 ]
               }

@@ -41,10 +41,34 @@ trendbox config               # your sources, their tags, and the file they are 
 
 The table leaves posts out to stay short: at most 3 a source and 20 a part. The JSON has all of them.
 
+## Stories: what is widespread
+
+When you follow several sources of one country, `hot` first shows the events that many of them tell of:
+
+```text
+STORIES, by how many of the sources that carry them they did well in
+
+   4 of 5  best 3 of 127          12 năm nuôi em, ngày em thành thủ khoa…
+                                  hosomat91  https://…  and 4 more
+```
+
+- A story is there when at least 3 sources carry it and a post about it is in the best third of at least 2. First comes the one
+  that **did well in the most sources**, then the one with the best place. Views are never added up: a large account would win
+  each time, and a view is not a reply.
+- Posts belong together when they share rare words and are at most 3 days apart. It is counting, with no AI, so it costs nothing and
+  gives the same answer each time. In a test week about 7 of 10 were cleanly one story: **read the titles** before you use one.
+- A caption often does not say what a post is about, so the words spoken in each hot TikTok post are read too, once, where TikTok has
+  written them down. That takes about 3 seconds a post: minutes on the first scan, little on a daily one. With fewer than 3 sources
+  it is left out.
+- Sources with the same `name` count as one, so give a paper's account and its feeds one name.
+- `confirms: true` on a source means that its posts only add to stories, and are not shown alone. It suits the feeds of newspapers,
+  which say what is told and not what is watched.
+- Widespread now does not mean that a new post about it will do well.
+
 ## Its memory
 
 A busy account lists only its last few days, and its counts say nothing of yesterday. So every `hot` saves what it reads, one
-reading a day of each post, in `history.db` in the user's data folder. A scan every morning makes `--days 30` and `--days 60` answer
+reading a day of each post, in `history.db` in the user's data folder. A scan every morning makes `--days 30` answer
 over all of those days, and lets several programs ask with `--saved` for one scan:
 
 ```text
@@ -95,6 +119,7 @@ sources:
   - url: https://www.youtube.com/@some-cook
     name: Some Cook          # optional
     tags: [en, food]         # optional, any words
+    confirms: true           # optional, see "Stories"
 ```
 
 Tags describe the source, not each post: a news channel also posts about money. Three questions make good ones: which country
@@ -123,6 +148,7 @@ link.
   do not count for places. Only where the site gives likes, which is TikTok.
 - **heat** (`12.4x`): the post's count over the source's normal. The normal is the median count of the *older half* of its
   recent posts, for a post of an hour ago has not gathered its views yet. `find` shows a video as hot from 2x.
+- **text** in the JSON is the start of what a post says beside its title: a feed's summary, or the words spoken.
 - **normal** is that number. Read both: 280x of a normal of 200 is still a small video.
 - **likes, comments, shares, saves** are in the JSON where the site lists them: all four for TikTok, comments for Hacker News.
 - Posts of a source with fewer than 10 counts have no place and no heat. They are listed apart, newest first.

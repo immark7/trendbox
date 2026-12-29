@@ -2,7 +2,7 @@
 
 import { setTimeout } from "node:timers/promises";
 import { RateLimit } from "../core/failure.ts";
-import { listVideos, type Video } from "../core/ytdlp.ts";
+import { listVideos, readSpeech, type Video } from "../core/ytdlp.ts";
 import { isOn, type Provider } from "./provider.ts";
 import { toPost } from "./utils/video-post.ts";
 
@@ -22,6 +22,7 @@ export const tiktok: Provider = {
       title: video.description || video.title || "",
     }));
   },
+  readText: readSpeech,
 };
 
 /** One refused request makes yt-dlp give up the account, so the account is read again after a wait. */

@@ -20,17 +20,26 @@ function readFeed(text: string): Post[] {
     case "atom":
       return (feed.entries ?? []).map((entry) => {
         const link = entry.links?.find(({ rel }) => !rel || rel === "alternate") ?? entry.links?.[0];
-        return toPost(entry.title?.value, link?.href, entry.published ?? entry.updated, entry.slash?.comments);
+        return toPost(
+          entry.title?.value,
+          entry.summary?.value,
+          link?.href,
+          entry.published ?? entry.updated,
+          entry.slash?.comments,
+        );
       });
     case "json":
-      return (feed.items ?? []).map((item) => toPost(item.title, item.url, item.date_published));
+      return (feed.items ?? []).map((item) => toPost(item.title, item.summary, item.url, item.date_published));
     case "rdf":
-      return (feed.items ?? []).map((item) => toPost(item.title, item.link, item.dc?.dates?.[0], item.slash?.comments));
+      return (feed.items ?? []).map((item) =>
+        toPost(item.title, item.description, item.link, item.dc?.dates?.[0], item.slash?.comments),
+      );
     case "rss":
       return (feed.items ?? []).map((item) =>
         // a XenForo forum dates a thread by its last reply, which says nothing of its age
         toPost(
           item.title,
+          item.description,
           item.link,
           item.guid?.value?.startsWith("urn:xenforo:") ? undefined : (item.pubDate ?? item.dc?.dates?.[0]),
           item.slash?.comments,
@@ -39,11 +48,12 @@ function readFeed(text: string): Post[] {
   }
 }
 
-function toPost(title = "", url = "", date?: string, replies?: number): Post {
+function toPost(title = "", summary = "", url = "", date?: string, replies?: number): Post {
   const time = Date.parse(date ?? "");
   // some sites encode their titles twice, and the parser undoes it once
   return {
     title: decodeHTML(title),
+    text: decodeHTML(summary.replace(/<[^>]*>/g, " ")).trim(),
     url,
     publishedAt: time ? new Date(time) : null,
     count: replies ?? null,
