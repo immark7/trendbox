@@ -1,10 +1,11 @@
-/** `hot`: the best posts of each source, by its own measure. */
+/** `hot`: the best posts of each source, by its own measure, among those just read and those saved before. */
 
 import { readConfig, type Source, toSource } from "../core/config.ts";
 import { Failure } from "../core/failure.ts";
 import { dropSeen } from "../core/seen.ts";
-import { byAge, chooseRecent, type RankedPost, type Ranking, rankSource } from "./rank.ts";
-import { readSources } from "./read.ts";
+import { recallPosts, type Saved, savePosts } from "../history.ts";
+import { byAge, chooseRecent, type RankedPost, type Ranking, type Reach, rankSource } from "./rank.ts";
+import { type Failed, readSources } from "./read.ts";
 import { restoreTitles } from "./titles.ts";
 
 export interface HotOptions {
@@ -12,15 +13,24 @@ export interface HotOptions {
   days: number;
   /** Only posts that no earlier run with it gave. */
   new?: boolean;
+  /** Answer from the scans before, and read no source. */
+  saved?: boolean;
 }
 
+const DAY = 24 * 3600_000;
+
 /** Reads `links`, or the sources of the config when there are none. */
-export async function findHot(links: string[], { tag: tags, days, new: onlyNew }: HotOptions): Promise<Ranking> {
+export async function findHot(
+  links: string[],
+  { tag: tags, days, new: onlyNew, saved: onlySaved }: HotOptions,
+): Promise<Ranking> {
   if (links.length && tags.length)
     throw new Failure("usage", "a link has no tags", "give links, or --tag for the sources of the config");
   const sources = links.length ? [...new Set(links)].map(toSource) : chooseSources(tags);
-  const { read, failed } = await readSources(sources);
-  const ranked = read.map(({ source, posts }) => rankSource(source, posts));
+  const failed = onlySaved ? [] : await scan(sources);
+  const saved = recallPosts(sources, days);
+  if (onlySaved) failed.push(...findUnsaved(sources, saved));
+  const ranked = saved.map(({ source, posts }) => rankSource(source, posts));
   const gather = (part: "hot" | "thin" | "unranked", order: (a: RankedPost, b: RankedPost) => number) => {
     const recent = chooseRecent(
       ranked.flatMap((source) => source[part]),
@@ -32,8 +42,37 @@ export async function findHot(links: string[], { tag: tags, days, new: onlyNew }
     hot: await gather("hot", (a, b) => a.place! / a.of - b.place! / b.of || b.heat! - a.heat!),
     thin: await gather("thin", (a, b) => b.count! - a.count!),
     unranked: await gather("unranked", byAge),
+    partial: findPartial(saved, days),
     failed,
   };
+}
+
+/** Reads the sources and saves what they list. */
+async function scan(sources: Source[]): Promise<Failed[]> {
+  const { read, failed } = await readSources(sources);
+  savePosts(read);
+  return failed;
+}
+
+function findUnsaved(sources: Source[], saved: Saved[]): Failed[] {
+  const message = "nothing is saved from these days";
+  const hint = "run it without --saved";
+  if (!saved.length) throw new Failure("source", message, hint);
+  const known = new Set(saved.map(({ source }) => source));
+  return sources.filter((source) => !known.has(source)).map(({ name, url }) => ({ source: name, url, message, hint }));
+}
+
+/** Those saved only from a later day than asked for, or not read today. */
+function findPartial(saved: Saved[], days: number): Reach[] {
+  const [start, today] = [toDay(Date.now() - days * DAY), toDay(Date.now())];
+  return saved
+    .filter(({ since, until }) => since > start || until < today)
+    .map(({ source, since, until }) => ({ source: source.name, since, until }));
+}
+
+/** `2026-12-30`, where the machine is. */
+function toDay(time: number): string {
+  return new Date(time).toLocaleDateString("sv");
 }
 
 /** The sources of the config that have every one of `tags`. */

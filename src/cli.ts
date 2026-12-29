@@ -34,6 +34,7 @@ program
   .option("--tag <tags>", "only sources that have all these tags, as in vn,news", toTags, [])
   .option("--days <n>", "only posts of the last n days", toCount, 7)
   .option("--new", "only posts that no earlier run with --new showed")
+  .option("--saved", "answer at once from the scans before, and read no source")
   .option("--json", "print JSON")
   .action(async (links: string[], options: HotOptions) => {
     const ranking = await findHot(links, options);

@@ -3,6 +3,7 @@
 import { stripVTControlCharacters } from "node:util";
 import type { Source } from "../core/config.ts";
 import { findNormal, findPlaces, isThin } from "../heat.ts";
+import type { SavedPost } from "../history.ts";
 import type { Post } from "../providers/provider.ts";
 import type { Failed } from "./read.ts";
 
@@ -26,6 +27,17 @@ export interface RankedPost extends RatedPost {
   place: number | null;
   /** How many posts were compared. */
   of: number;
+  /** How much its count grew since the last earlier day it was read; null when that is not known. */
+  gained: number | null;
+}
+
+/** A source whose saved posts do not cover all the days asked for. */
+export interface Reach {
+  /** The name of the source. */
+  source: string;
+  /** The first and the last day that they cover, as 2026-12-30. */
+  since: string;
+  until: string;
 }
 
 export interface Ranking {
@@ -35,11 +47,12 @@ export interface Ranking {
   thin: RankedPost[];
   /** Those that cannot be compared, newest first. */
   unranked: RankedPost[];
+  partial: Reach[];
   failed: Failed[];
 }
 
 /** The `posts` of one source, against its `normal`. */
-export function ratePosts(source: Source, posts: Post[], normal: number | null): RatedPost[] {
+export function ratePosts<T extends Post>(source: Source, posts: T[], normal: number | null): (T & RatedPost)[] {
   return posts.map((post) => ({
     ...post,
     title: cleanTitle(post.title),
@@ -51,10 +64,10 @@ export function ratePosts(source: Source, posts: Post[], normal: number | null):
 }
 
 /** The posts of one source in the parts of the reply. Views without reactions do not count for what is normal there. */
-export function rankSource(source: Source, all: Post[]): Omit<Ranking, "failed"> {
+export function rankSource(source: Source, all: SavedPost[]): Omit<Ranking, "partial" | "failed"> {
   const posts = all.filter((post) => !isThin(post));
   const normal = findNormal(posts);
-  const rank = (among: Post[]): RankedPost[] => {
+  const rank = (among: SavedPost[]): RankedPost[] => {
     const { of, place } = findPlaces(among);
     return ratePosts(source, among, normal).map((post) => ({ ...post, place: place(post), of }));
   };

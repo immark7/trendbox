@@ -2,7 +2,7 @@
 
 import type { ConfigReport } from "./commands/config.ts";
 import type { Found, Topic } from "./commands/find.ts";
-import type { RankedPost, Ranking, RatedPost } from "./commands/rank.ts";
+import type { RankedPost, Ranking, RatedPost, Reach } from "./commands/rank.ts";
 import type { Failed } from "./commands/read.ts";
 
 const TITLE = 70;
@@ -25,15 +25,15 @@ export function formatFound(found: Found): string {
 }
 
 /** With `onlyNew`, what there is no room for comes next time. */
-export function formatRanking({ hot, thin, unranked, failed }: Ranking, onlyNew = false): string {
+export function formatRanking({ hot, thin, unranked, partial, failed }: Ranking, onlyNew = false): string {
   const rest = onlyNew ? "more next time, or now with --json" : "more with --json";
-  const parts = [
+  const posts = [
     formatPart("HOT, the best tenth of each source", hot, rest),
     thin.length ? `Left out: ${thin.length} with many views and almost no reactions; --json has them` : "",
     formatPart("NEW, from sources with too few counts to rank", unranked, rest),
-    failed.map(formatFailed).join("\n"),
   ];
-  return joinParts(parts) || `Nothing ${onlyNew ? "new " : ""}stands out right now. Try more --days.`;
+  const nothing = `Nothing ${onlyNew ? "new " : ""}stands out right now. Try more --days.`;
+  return joinParts([joinParts(posts) || nothing, formatReach(partial), failed.map(formatFailed).join("\n")]);
 }
 
 function joinParts(parts: string[]): string {
@@ -95,6 +95,12 @@ function formatAge(date: Date | null): string {
   if (!date) return "?";
   const hours = Math.max(0, Math.round((Date.now() - +date) / 3600_000));
   return hours < 48 ? `${hours}h` : `${Math.round(hours / 24)}d`;
+}
+
+function formatReach(partial: Reach[]): string {
+  if (!partial.length) return "";
+  const covered = partial.map(({ source, since, until }) => `${source} (${since} to ${until})`);
+  return `Saved for only a part of these days: ${covered.join(", ")}`;
 }
 
 function formatFailed({ source, url, message, hint }: Failed): string {

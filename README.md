@@ -25,6 +25,7 @@ HOT, the best tenth of each source
 trendbox find home coffee     # does this topic pull viewers, and which videos did best?
 trendbox hot                  # every source of your config
 trendbox hot --tag vn,news    # only the sources that have both tags
+trendbox hot --saved          # the same from the scans before, at once and without reading a source
 trendbox hot --new            # only what it has not shown you yet, for a daily look
 trendbox hot <link>           # any link, in no config
 trendbox config               # your sources, their tags, and the file they are in
@@ -35,9 +36,27 @@ trendbox config               # your sources, their tags, and the file they are 
 | `--tag <tags>` | `hot` only: sources that have all these tags | every source |
 | `--days <n>` | Only posts of the last n days | 7 for `hot`, 30 for `find` |
 | `--new` | `hot` only: posts that no earlier run with `--new` gave. What the table had no room for comes next time | |
+| `--saved` | `hot` only: answer from the scans before and read no source | |
 | `--json` | One JSON object, not shortened, for programs and agents | |
 
 The table leaves posts out to stay short: at most 3 a source and 20 a part. The JSON has all of them.
+
+## Its memory
+
+A busy account lists only its last few days, and its counts say nothing of yesterday. So every `hot` saves what it reads, one
+reading a day of each post, in `history.db` in the user's data folder. A scan every morning makes `--days 30` and `--days 60` answer
+over all of those days, and lets several programs ask with `--saved` for one scan:
+
+```text
+30 6 * * *  trendbox hot > /dev/null
+```
+
+- **gained** in the JSON is how much a post's count grew since the last earlier day it was read; null on its first day, and for a
+  post that its source lists no more.
+- **partial** names the sources whose saved posts do not cover all the days you ask for, with the first and last day that they do.
+  Days without a scan in between are not told.
+- Nothing is ever deleted from it: 19 busy accounts take about 100 MB a year. It cannot be made again, so back it up by copying
+  the file.
 
 ## Is a topic worth making?
 
@@ -97,7 +116,7 @@ link.
 ## What the numbers mean
 
 - **place** (`3 of 140`): the post's place by count among the recent posts of its own source: the last 150 of a TikTok account,
-  30 of a YouTube channel, all that a feed lists. **Hot** is the best tenth, when it also has at least twice the source's
+  30 of a YouTube channel, all that a feed lists, and with them the saved ones of the days you ask for. **Hot** is the best tenth, when it also has at least twice the source's
   normal. Times the normal alone does not compare: one news account reaches 5x with every tenth post, another 99x.
 - **thin**: posts with views for the best tenth, but under 5 likes, comments and shares together per 1,000 views. Most are
   advertisements; bought views would look the same, and now and then a real post does. They are listed apart, in the JSON, and
@@ -113,7 +132,7 @@ link.
 
 ## Install
 
-Needs Node 24 or later. Until the first release, from a copy of this repository:
+Needs Node 24.15 or later. Until the first release, from a copy of this repository:
 
 ```bash
 pnpm install && pnpm build && npm install -g .
