@@ -2,7 +2,7 @@
  *  are never mixed, so one file always tells everything that is read. */
 
 import { constants, copyFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
-import { dirname } from "node:path";
+import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { LineCounter, parseDocument } from "yaml";
 import { z } from "zod";
@@ -23,7 +23,11 @@ const Source = z
   })
   .transform(({ name, ...source }) => ({ name: name ?? shorten(source.url), ...source }));
 const Sources = z.array(Source).min(1, "there are no sources").superRefine(refuseRepeats);
-const Config = z.strictObject({ sources: Sources });
+const Config = z.strictObject({
+  /** The git folder with the scans of another machine, from the folder of this file. */
+  scans: z.string().min(1).optional(),
+  sources: Sources,
+});
 
 export type Source = z.infer<typeof Source>;
 
@@ -31,13 +35,16 @@ export interface Config {
   file: string;
   /** Whether `file` is the person's own. */
   own: boolean;
+  /** The folder with the scans of another machine. */
+  scans?: string;
   sources: Source[];
 }
 
 export function readConfig(): Config {
   const own = existsSync(ownConfigFile());
   const file = own ? ownConfigFile() : DEFAULT;
-  return { file, own, sources: parse(readFileSync(file, "utf8"), file) };
+  const { scans, sources } = parse(readFileSync(file, "utf8"), file);
+  return { file, own, scans: scans && resolve(dirname(file), scans), sources };
 }
 
 /** Gives the person a file of their own: a copy of the default, to edit. */
@@ -59,13 +66,13 @@ export function toSource(link: string): Source {
   throw new Failure("usage", `not a link: ${link}`, "a link starts with https://");
 }
 
-function parse(text: string, file: string): Source[] {
+function parse(text: string, file: string): z.infer<typeof Config> {
   const lines = new LineCounter();
   const document = parseDocument(text, { lineCounter: lines });
   const broken = document.errors[0];
   if (broken) throw new Failure("usage", `${file}: ${broken.message.trim()}`, "correct the file");
   const config = Config.safeParse(document.toJS());
-  if (config.success) return config.data.sources;
+  if (config.success) return config.data;
 
   const wrong = config.error.issues.map(({ path, message }) => {
     // what is missing has no line, so then it is the line of what it is missing from

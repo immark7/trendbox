@@ -4,6 +4,7 @@ import type { ConfigReport } from "./commands/config.ts";
 import type { Found, Topic } from "./commands/find.ts";
 import type { RankedPost, Ranking, RatedPost, Reach, Story } from "./commands/rank.ts";
 import type { Failed } from "./commands/read.ts";
+import type { Scanned } from "./commands/scan.ts";
 
 const TITLE = 70;
 const ROWS = 20;
@@ -22,6 +23,10 @@ export function formatFound(found: Found): string {
     formatPart("NEW, from channels with too few counts to rank", unranked, rest),
     failed.map(formatFailed).join("\n"),
   ]);
+}
+
+export function formatScan({ file, posts, failed }: Scanned): string {
+  return joinParts([`${posts} posts in ${file}`, failed.map(formatFailed).join("\n")]);
 }
 
 /** What the table has room for. A post in one of its stories is not also in `hot`. */

@@ -3,7 +3,8 @@
 import { readConfig, type Source, toSource } from "../core/config.ts";
 import { Failure } from "../core/failure.ts";
 import { dropSeen } from "../core/seen.ts";
-import { recallPosts, type Saved, savePosts } from "../history.ts";
+import { recallPosts, type Saved, savePosts, toDay } from "../history.ts";
+import { takeScans } from "../scans.ts";
 import { findStories } from "../story.ts";
 import {
   byAge,
@@ -38,7 +39,9 @@ export async function findHot(
   if (links.length && tags.length)
     throw new Failure("usage", "a link has no tags", "give links, or --tag for the sources of the config");
   const sources = links.length ? [...new Set(links)].map(toSource) : chooseSources(tags);
+  const missed = links.length ? undefined : await takeScans();
   const failed = onlySaved ? [] : await scan(sources, days);
+  if (missed) failed.push({ source: "scans of another machine", url: "", message: missed, hint: "see the git folder" });
   const saved = recallPosts(sources, days);
   if (onlySaved) failed.push(...findUnsaved(sources, saved));
   const ranked = rankSaved(saved, days);
@@ -56,7 +59,7 @@ export async function findHot(
 }
 
 /** Reads the sources and saves what they list, and what is said in their hot posts. */
-async function scan(sources: Source[], days: number): Promise<Failed[]> {
+export async function scan(sources: Source[], days: number): Promise<Failed[]> {
   const { read, failed } = await readSources(sources);
   savePosts(read);
   if (sources.length < CARRY) return failed; // the text is for stories, and these can have none
@@ -94,11 +97,6 @@ function findPartial(saved: Saved[], days: number): Reach[] {
   return saved
     .filter(({ source, since, until }) => !source.confirms && (since > start || until < today))
     .map(({ source, since, until }) => ({ source: source.name, since, until }));
-}
-
-/** `2026-12-30`, where the machine is. */
-function toDay(time: number): string {
-  return new Date(time).toLocaleDateString("sv");
 }
 
 /** The sources of the config that have every one of `tags`. */

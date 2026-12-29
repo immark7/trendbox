@@ -28,6 +28,7 @@ const STEPS = [
     PRIMARY KEY (post, day)
   ) WITHOUT ROWID;`,
   "ALTER TABLE post ADD text TEXT", // null while nobody asked for it
+  "CREATE TABLE file (name TEXT PRIMARY KEY, size INTEGER NOT NULL)", // the scans taken in from other machines
 ];
 
 export interface SavedPost extends Post {
@@ -45,7 +46,7 @@ export interface Saved {
 }
 
 /** Keeps one reading a day of each post: a later one of the same day takes its place. */
-export function savePosts(read: { source: Source; posts: Post[] }[]): void {
+export function savePosts(read: { source: Pick<Source, "url">; posts: Post[] }[], day = toDay(Date.now())): void {
   using db = open();
   const keepPost = db.prepare(`
     INSERT INTO post (source, url, title, text, published_at, unit) VALUES (?, ?, ?, ?, ?, ?)
@@ -53,7 +54,7 @@ export function savePosts(read: { source: Source; posts: Post[] }[]): void {
       title = excluded.title, text = coalesce(excluded.text, text), unit = excluded.unit,
       published_at = coalesce(excluded.published_at, published_at)
     RETURNING id`);
-  const keepReading = db.prepare("REPLACE INTO reading VALUES (?, date('now', 'localtime'), ?, ?, ?, ?, ?)");
+  const keepReading = db.prepare("REPLACE INTO reading VALUES (?, ?, ?, ?, ?, ?, ?)");
   inOneStep(db, () => {
     // sites list the newest first, and the newest gets the highest id
     for (const { source, posts } of read)
@@ -61,7 +62,7 @@ export function savePosts(read: { source: Source; posts: Post[] }[]): void {
         const { id } = keepPost.get(source.url, url, title, text ?? null, publishedAt && +publishedAt, unit) as {
           id: number;
         };
-        keepReading.run(id, count, likes ?? null, comments ?? null, shares ?? null, saves ?? null);
+        keepReading.run(id, day, count, likes ?? null, comments ?? null, shares ?? null, saves ?? null);
       }
   });
 }
@@ -70,6 +71,37 @@ export function savePosts(read: { source: Source; posts: Post[] }[]): void {
 export function saveText(url: string, text: string): void {
   using db = open();
   db.prepare("UPDATE post SET text = ? WHERE url = ?").run(text, url);
+}
+
+/** The posts of the source at `url` that were read today, newest first. */
+export function readToday(url: string): Post[] {
+  using db = open();
+  const today = toDay(Date.now());
+  const rows = db
+    .prepare(
+      "SELECT *, NULL AS gained FROM post JOIN reading ON post = id WHERE source = ? AND day = ? ORDER BY id DESC",
+    )
+    .all(url, today) as unknown as Row[];
+  return rows.map((row) => {
+    const { gained, ...post } = toPost(row, today);
+    return post;
+  });
+}
+
+/** Whether the scan of another machine in this file is saved. One written again has another size. */
+export function hasFile(name: string, size: number): boolean {
+  using db = open();
+  return db.prepare("SELECT 1 FROM file WHERE name = ? AND size = ?").get(name, size) !== undefined;
+}
+
+export function keepFile(name: string, size: number): void {
+  using db = open();
+  db.prepare("REPLACE INTO file VALUES (?, ?)").run(name, size);
+}
+
+/** `2026-12-30`, where the machine is. */
+export function toDay(time: number): string {
+  return new Date(time).toLocaleDateString("sv");
 }
 
 /** What is saved of each source for the last `days`. A source with nothing from those days is left out. */

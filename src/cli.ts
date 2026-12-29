@@ -11,9 +11,10 @@ import { Command, CommanderError, InvalidArgumentError } from "commander";
 import { showConfig } from "./commands/config.ts";
 import { findTopic } from "./commands/find.ts";
 import { findHot, type HotOptions } from "./commands/hot.ts";
+import { scanAll } from "./commands/scan.ts";
 import { Failure } from "./core/failure.ts";
 import { markSeen } from "./core/seen.ts";
-import { chooseShown, formatConfig, formatFound, formatRanking, shorten } from "./format.ts";
+import { chooseShown, formatConfig, formatFound, formatRanking, formatScan, shorten } from "./format.ts";
 
 const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as {
   version: string;
@@ -55,6 +56,12 @@ program
   .action(async (words: string[], options: { days: number }) =>
     print(await findTopic(words.join(" "), options), formatFound),
   );
+
+program
+  .command("scan")
+  .description("read all your sources and write the day as a file, for other machines to take in")
+  .option("--json", "print JSON")
+  .action(async () => print(await scanAll(), formatScan));
 
 program
   .command("config")
