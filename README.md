@@ -120,9 +120,8 @@ pnpm install && pnpm build && npm install -g .
 TikTok and YouTube are read by [yt-dlp](https://github.com/yt-dlp/yt-dlp). trendbox fetches its official binary on first use
 and looks for a newer one once a day. What was read is kept for an hour, so that asking again does not ask the sites again.
 
-**TikTok is read slowly**, for it refuses fast reading: about 45 seconds for an account the first time. Its posts are then kept, and
-later runs read only the newest 45, so older ones have the counts of their last reading. When TikTok refuses all the same, trendbox
-leaves its other accounts for that run and uses what it kept of them; `failed` names them all the same.
+**TikTok takes about 20 seconds an account.** Its gateway refuses a request now and then (429) and answers again within seconds, so
+trendbox waits 10 seconds and reads that account again, 5 times at most.
 
 All of this is in the user's data folder.
 `TRENDBOX_HOME` puts everything, the config too, in one folder of your choice.

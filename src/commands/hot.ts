@@ -21,23 +21,17 @@ export async function findHot(links: string[], { tag: tags, days, new: onlyNew }
   const sources = links.length ? [...new Set(links)].map(toSource) : chooseSources(tags);
   const { read, failed } = await readSources(sources);
   const ranked = read.map(({ source, posts }) => rankSource(source, posts));
-  const choose = (posts: RankedPost[], order: (a: RankedPost, b: RankedPost) => number) => {
-    const recent = chooseRecent(posts, days);
+  const gather = (part: "hot" | "thin" | "unranked", order: (a: RankedPost, b: RankedPost) => number) => {
+    const recent = chooseRecent(
+      ranked.flatMap((source) => source[part]),
+      days,
+    );
     return restoreTitles((onlyNew ? dropSeen(recent) : recent).sort(order));
   };
   return {
-    hot: await choose(
-      ranked.flatMap(({ hot }) => hot),
-      (a, b) => a.place! / a.of - b.place! / b.of || b.heat! - a.heat!,
-    ),
-    thin: await choose(
-      ranked.flatMap(({ thin }) => thin),
-      (a, b) => b.count! - a.count!,
-    ),
-    unranked: await choose(
-      ranked.flatMap(({ unranked }) => unranked),
-      byAge,
-    ),
+    hot: await gather("hot", (a, b) => a.place! / a.of - b.place! / b.of || b.heat! - a.heat!),
+    thin: await gather("thin", (a, b) => b.count! - a.count!),
+    unranked: await gather("unranked", byAge),
     failed,
   };
 }

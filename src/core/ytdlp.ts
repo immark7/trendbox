@@ -8,7 +8,7 @@ import { run } from "./process.ts";
 import { dataDir } from "./storage.ts";
 import { ytDlpPath } from "./ytdlp-binary.ts";
 
-const PATIENCE = 180_000; // milliseconds for one channel; 150 posts with pauses take 45 seconds
+const PATIENCE = 60_000; // milliseconds for one channel
 
 const Video = z.object({
   title: z.string().nullish(),
@@ -28,8 +28,7 @@ const Channel = z.object({ entries: z.array(Video) });
 
 export type Video = z.infer<typeof Video>;
 
-/** The first `limit` videos that the page at `url` lists: a channel, or a search. `pause` is the seconds between two requests,
- *  for a site that refuses fast reading. */
+/** The first `limit` videos that the page at `url` lists: a channel, or a search. `pause` is the seconds between two requests. */
 export async function listVideos(url: string, limit: number, pause = 0): Promise<Video[]> {
   const program = await ytDlpPath();
   const folder = mkdtempSync(join(dataDir("bin"), ".run-")); // the binary unpacks itself here
@@ -40,7 +39,7 @@ export async function listVideos(url: string, limit: number, pause = 0): Promise
     const list = ["--flat-playlist", "--playlist-end", `${limit}`, "--sleep-requests", `${pause}`, "-J"];
     // the person's own yt-dlp settings could change what is printed
     const { code, out, err } = await run(program, ["--ignore-config", ...dates, ...list, "--", url], env, PATIENCE);
-    if (code === null) throw new Failure("source", "yt-dlp took over three minutes");
+    if (code === null) throw new Failure("source", "yt-dlp took over a minute");
     if (/HTTP Error 429/.test(err)) throw new RateLimit();
     if (code) throw new Failure("source", explain(err));
     const channel = Channel.safeParse(JSON.parse(out));

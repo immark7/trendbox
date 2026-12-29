@@ -17,10 +17,10 @@ export class Failure extends Error {
   }
 }
 
-/** The site refuses to be read for now, so its other links are not worth asking either. */
+/** The site refuses for now. */
 export class RateLimit extends Failure {
   constructor() {
-    super("source", "the site limits this machine", "wait an hour; do not retry in a loop");
+    super("source", "the site limits how fast it is read", "run it again later");
   }
 }
 
