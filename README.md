@@ -75,6 +75,17 @@ over all of those days, and lets several programs ask with `--saved` for one sca
 30 6 * * *  trendbox hot > /dev/null
 ```
 
+Or let GitHub scan, and no machine of yours has to be on. [scan.yml](.github/workflows/scan.yml) runs `trendbox scan` each morning
+in a copy of this repository, a private one, and saves a file a day in its branch `data`. That branch holds your `config.yaml`, with
+the line `scans: scans` to name the folder of these files, and a `.gitignore` for `history.db`, `cache/` and `bin/`. Clone it as your
+config folder:
+
+```bash
+git clone -b data <your repository> ~/.config/trendbox
+```
+
+`hot` then takes in new files by itself, with or without `--saved`. A change to your sources counts for the scan once it is pushed.
+
 - **gained** in the JSON is how much a post's count grew since the last earlier day it was read; null on its first day, and for a
   post that its source lists no more.
 - **partial** names the sources whose saved posts do not cover all the days you ask for, with the first and last day that they do.

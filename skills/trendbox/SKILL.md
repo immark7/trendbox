@@ -76,8 +76,9 @@ trendbox measures, you judge. It gives two kinds of evidence:
 - For a regular scan, `trendbox hot --new --json` gives only what it has not given before. It remembers all it gives, for
   every caller on the machine: two agents that both use it take posts from each other. For a daily look by several, use
   `--days 3` without it.
-- `trendbox hot --saved --json` answers from the scans before and reads no source. Where the machine scans every day, use it
-  instead of waiting minutes. `until` in `partial` tells how old the answer is: before today, the source was not read today.
+- `trendbox hot --saved --json` answers from the scans before and reads no source. Where there is a scan every day, use it
+  instead of waiting minutes. When the config has `scans`, it also brings in the morning scan of another machine by itself:
+  never read the files in that folder. `until` in `partial` tells how old the answer is: before today, the source was not read today.
 - `gained` is how much `count` grew since the last earlier day it was read. Large beside `count`, the post still spreads; near
   0, it is mostly over. `null` is unknown, not zero.
 - `partial` names sources whose saved posts cover only `since` to `until`, not all the days you asked for. Never say "the best
@@ -87,6 +88,7 @@ trendbox measures, you judge. It gives two kinds of evidence:
 
 **To follow a source**, try it with `trendbox hot <link>` (a found video names its channel in `sourceUrl`), then add `url`, `name`
 and `tags` to the config's `file`, with tags that are in use where they fit. When `own` is false, run `trendbox config --init` first.
+When the config has `scans`, commit and push the config's folder after the edit, or the morning scan will not read the new source.
 
 On failure, `error.code` says what to do: `usage` correct the command or the config; `source` nothing could be read, so try later
 or other words; `setup` tell the person, with `hint`; `bug` stop and report.

@@ -6,9 +6,10 @@ most that go up, and on any circle.
 | Path | Owns |
 | --- | --- |
 | `src/cli.ts`, `src/format.ts` | Arguments, exit codes, JSON; the text for people, the only place that shortens a reply |
-| `src/commands/` | One file a command: `hot.ts`, `find.ts`, `config.ts`; `read.ts` reads many sources at once, `texts.ts` what is said in hot posts, `rank.ts` puts posts and stories in order. Knows no site |
+| `src/commands/` | One file a command: `hot.ts`, `find.ts`, `scan.ts`, `config.ts`; `read.ts` reads many sources at once, `texts.ts` what is said in hot posts, `rank.ts` puts posts and stories in order. Knows no site |
 | `src/heat.ts`, `src/story.ts` | How hot a post is; which posts are one story. They only calculate: no network, no files |
 | `src/history.ts` | What every scan has read, in SQLite. `hot` answers from it alone; a scan only adds to it |
+| `src/scans.ts` | The files by which one machine scans for others, in a git folder. Only it runs git, and it only pulls |
 | `src/providers/` | One file a site. `provider.ts` is the interface, `index.ts` the list. A provider never imports another; what they share is in `utils/` |
 | `src/core/` | The config, the hour's cache, what `--new` has given, HTTP, yt-dlp, failures |
 | `config.default.yaml` | The default sources. Every link in it must read |
