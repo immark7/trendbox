@@ -16,7 +16,8 @@ fails on any circle, and when `providers/`, `data/` or `utils/` reaches further 
 | `config.default.yaml` | The default sources. Every link in it must read |
 | `skills/trendbox/` | How an agent uses it |
 
-The branch `data` has no code: the owner's `config.yaml`, and one file a day in `scans/`. It is public, as all of this repository.
+`config.yaml` is what GitHub scans, the owner's sources; `config.default.yaml` is what a new user starts with. `data/` has one file a day, written by
+[scan.yml](.github/workflows/scan.yml) only: never edit one. All of it is public.
 
 - **A site is a provider.** What is particular to one site is in its file and nowhere else.
 - **A site that can be searched** gives `search`, and `find` uses it with no other change.
