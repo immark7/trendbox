@@ -20,9 +20,7 @@ const PERIODS = [
 const Embed = z.object({ title: z.string() });
 
 export const youtube: Provider = {
-  name: "youtube",
   site: "YouTube",
-  example: "https://www.youtube.com/@mkbhd",
   // a channel's feed is a feed
   owns: (url) => isOn(url, "youtube.com") && !url.pathname.startsWith("/feeds/"),
   async listPosts(url) {

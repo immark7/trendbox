@@ -34,7 +34,6 @@
   "scripts": {
     "check": "biome check && tsc",
     "format": "biome check --write",
-    "try": "node scripts/try-providers.ts",
     "build": "rm -rf dist && tsc -p tsconfig.build.json && chmod +x dist/cli.js",
     "prepack": "npm run build"
   },
