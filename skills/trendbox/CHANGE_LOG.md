@@ -4,6 +4,11 @@ History of this skill, newest first. `SKILL.md` describes only the current behav
 
 Last reviewed: 2026-12-30
 
+## v2.0.0 — 2026-12-30
+- Removed: `--saved` and `--new`, because the CLI no longer has them: `hot` without links always answers from the saved scans.
+- Added: when to run `trendbox scan` and when not to, what `hot <link>` leaves out, and that a source without a scan is in `failed`.
+- Changed: the scan on GitHub runs twice a day, and few posts are without `topics`.
+
 ## v1.4.0 — 2026-12-30
 - Added: how to choose with `hot --topic`, how to read `topics` and `share`, and `topic` on a source, because posts and stories
   now carry the subject they are about.
