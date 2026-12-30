@@ -11,31 +11,32 @@ trendbox measures, you judge. It gives two kinds of evidence:
 
 | Command | Answers | Good for |
 | --- | --- | --- |
-| `trendbox hot --json` | Which stories are widespread, and which recent posts are in the best tenth of their own source | What is happening now |
+| `trendbox hot` | Which stories are widespread, and which recent posts are in the best tenth of their own source | What is happening now |
 | `trendbox find <topic> --json` | Does the topic pull viewers for most channels that cover it, and which videos did best | Whether an idea is worth making |
 
 ## To find an idea
 
 1. **Know for whom.** Audience, country, language, and what the channel is about. Ask only if you cannot tell.
-2. **Collect candidates.** `trendbox config --json` gives the sources and tags. Scan wide, save the reply and read every title:
+2. **Skim the table.** `trendbox config --json` gives the sources and tags. Then read every row of:
 
    ```bash
-   trendbox hot --tag <country> --json > hot.json
-   jq -r '.data.stories[] | "\(.wellIn) of \(.sources)", (.posts[] | "  \(.place) of \(.of)\t\(.source)\t\(.title)\t\(.url)")' hot.json
-   jq -r '.data.hot[] | "\(.place) of \(.of)\t\(.count) \(.unit)\t\(.shares) shares\t\(.source)\t\(.title)\t\(.publishedAt)\t\(.url)"' hot.json
-   jq -r '.data.unranked[] | "\(.source)\t\(.title)\t\(.url)"' hot.json     # news without counts, newest first
+   trendbox hot --days 3 --tag <country>
    ```
+
+   - `TOP` has the at most 5 stories that are popular in the most sources. Under it, each topic has at most 5 rows, stories before
+     single posts, and none from `TOP`. `and 18 more` is what was left out: `--topic <that one>` shows up to 20.
+   - HEAT is the post's place in its own source: `very hot` is its first or in the best 2%, `hot` the best 10%, `warm` lower, seen
+     only for stories. COUNT is for reference: never compare it across sources.
+   - SOURCE `Kenh14 +5` is a story: the best post is Kenh14's, and 5 other sources carry it too. Without `+` it is a single post.
+     A story is stronger evidence that people know it than one hot post.
+   - AGE is `23h` or `2d`. `?` in any column is unknown.
+   - Titles are cut at 60 characters. News without counts is only a number at the end; its titles are in the JSON's `unranked`.
 
    It answers from the saved scans in about 2 seconds. When it fails with `run: trendbox scan` as the `hint`, no scan is there:
    run that in the background, since many TikTok accounts take minutes, then ask again. With `scans` in the config, never scan
    here (see below): tell the person that the scan on GitHub is not running.
 
-   Start with `stories`, best first: each is one event that at least 3 `sources` carry, and `wellIn` counts those where a post
-   about it is in the best third. It is stronger evidence that people know it than one hot post. **Read the titles of a story**
-   before you use it: posts are grouped by shared rare words, and about 3 in 10 mix two alike events. Split or drop those, since
-   their numbers count both. `null of 0` is a feed without counts. A post left alone in `hot` may belong to a story too.
-
-   For a channel about some subjects, add the topics that suit it: `trendbox hot --topic health,science --json` keeps what
+   For a channel about some subjects, add the topics that suit it: `trendbox hot --days 3 --topic health,science` keeps what
    is about any of them. Name neighbours too: a person's story may be under `human-interest` or `society`. When it gives too few,
    look without `--topic`. The topics are arts, conflict, crime, disaster, economy, education, environment, health, human-interest,
    labour, lifestyle, politics, religion, science, society, sport and weather. A tag describes the source, a topic the post:
@@ -43,6 +44,22 @@ trendbox measures, you judge. It gives two kinds of evidence:
 
    Do not filter by keyword: a good story about money may never say so. Take 5 to 8 candidates that suit the audience, and add
    some of your own that a viewer would ask in any month. An idea needs no hot post behind it; the next step tests it.
+
+   **Open only the candidates**, by their LINK. Save the JSON with the same options and never print it whole: it is about 115 KB,
+   the table 7 KB.
+
+   ```bash
+   trendbox hot --days 3 --tag <country> --json > hot.json
+   jq --arg u "<LINK>" '.data
+     | (.stories[] | select(any(.posts[]; .url == $u)) | {wellIn, sources, posts: [.posts[] | {place, of, source, title, url}]}),
+       first((.stories[].posts[], .hot[]) | select(.url == $u))' hot.json
+   jq -r '.data.unranked[] | "\(.source)\t\(.title)\t\(.url)"' hot.json     # news without counts, newest first
+   ```
+
+   The second command gives the story, if the post is in one, then the post with its full title, `text` and `shares`. `wellIn` counts
+   the story's `sources` where a post about it is in the best third. **Read the titles of a story** before you use it: posts are
+   grouped by shared rare words, and about 3 in 10 mix two alike events. Split or drop those, since their numbers count both.
+   A `place` of `null` is a feed without counts. A single post may belong to a story too.
 3. **Measure each one** in the words a viewer would type, in their language, one after another. A plain subject works better than
    an "A or B" question. Use 2 to 4 words: only videos with more than half of them in the title count. It looks at the last 30 days; `--days` changes that.
 
@@ -68,7 +85,7 @@ trendbox measures, you judge. It gives two kinds of evidence:
 
 ## Keep in mind
 
-- `place` 3 `of` 140 is the third most viewed of the last 140 posts of its source. The list is ordered by it, never by views.
+- `place` 3 `of` 140 is the third most viewed of the last 140 posts of its source. HEAT tells it in words.
 - A widespread story is no forecast: new posts about one became hot hardly more often than any other post (11% against 9%).
 - `text`, when known, is the start of what is said in the video, or a feed's summary. Read it when a title is vague. It is often
   an automatic transcript: never a source of facts.
@@ -79,7 +96,7 @@ trendbox measures, you judge. It gives two kinds of evidence:
   decides. A story's are the mean of its posts, so surer than one post's; a low `share` (0.25) means they disagree: read the titles.
 - A few posts have no `topics`: scanned only on this machine, or the labelling failed. A story may have an empty list too. With
   `--topic`, the entry `topics` in `failed` tells how many posts have none; only a look without `--topic` lists them.
-- `heat` compares a post with its own source only; `normal` is what that source usually gets. 60x of a normal of 200 is small.
+- `heat` (in the table of `find`, `54x usual`) compares a post with its own source only; `normal` is what that source usually gets. 60x of a normal of 200 is small.
 - It shows what drew viewers on YouTube in the past weeks, not that the next video will, nor that TikTok is the same. Never promise
   views.
 - A number in a title is a claim. Check it at its source before anyone builds on it.
@@ -93,7 +110,7 @@ trendbox measures, you judge. It gives two kinds of evidence:
   `topics` and a `gained` of `null`.
 - `gained` is how much `count` grew since the last earlier day it was read. Large beside `count`, the post still spreads; near
   0, it is mostly over. `null` is unknown, not zero.
-- `partial` names sources whose saved posts cover only `since` to `until`, not all the days you asked for. Never say "the best
+- `partial`, in the table the line `Saved for only a part of these days`, names sources whose saved posts cover only `since` to `until`, not all the days you asked for. Never say "the best
   of 30 days" about a source that covers fewer.
 - `failed` names sources that could not be read, or that no scan of these days has. Say so when it matters; never
   retry a limit in a loop.

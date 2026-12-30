@@ -4,6 +4,10 @@ History of this skill, newest first. `SKILL.md` describes only the current behav
 
 Last reviewed: 2026-12-30
 
+## v2.1.0 — 2026-12-30
+- Changed: skim the new short table of `trendbox hot` first, and take the JSON only for the candidates, because the table of 3 days
+  is about 7 KB and the JSON 115 KB. Removed: the `jq` lines that only listed titles.
+
 ## v2.0.0 — 2026-12-30
 - Removed: `--saved` and `--new`, because the CLI no longer has them: `hot` without links always answers from the saved scans.
 - Added: when to run `trendbox scan` and when not to, what `hot <link>` leaves out, and that a source without a scan is in `failed`.
