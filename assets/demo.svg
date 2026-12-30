@@ -1,20 +1,64 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 402" role="img" aria-label="trendbox find tells that home gym pulls viewers and sourdough does not">
-<style>text{font:14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre}.c{fill:#fff;font-weight:600}.g{fill:#4ade80;font-weight:600}.r{fill:#fbbf24;font-weight:600}.o{fill:#cbd5e1}#l0{animation:s0 14s infinite}@keyframes s0{0%,2.1%{opacity:0}2.6%,97%{opacity:1}100%{opacity:0}}#l1{animation:s1 14s infinite}@keyframes s1{0%,11.4%{opacity:0}11.9%,97%{opacity:1}100%{opacity:0}}#l2{animation:s2 14s infinite}@keyframes s2{0%,18.6%{opacity:0}19.1%,97%{opacity:1}100%{opacity:0}}#l3{animation:s3 14s infinite}@keyframes s3{0%,18.6%{opacity:0}19.1%,97%{opacity:1}100%{opacity:0}}#l4{animation:s4 14s infinite}@keyframes s4{0%,18.6%{opacity:0}19.1%,97%{opacity:1}100%{opacity:0}}#l5{animation:s5 14s infinite}@keyframes s5{0%,18.6%{opacity:0}19.1%,97%{opacity:1}100%{opacity:0}}#l6{animation:s6 14s infinite}@keyframes s6{0%,18.6%{opacity:0}19.1%,97%{opacity:1}100%{opacity:0}}#l7{animation:s7 14s infinite}@keyframes s7{0%,18.6%{opacity:0}19.1%,97%{opacity:1}100%{opacity:0}}#l8{animation:s8 14s infinite}@keyframes s8{0%,18.6%{opacity:0}19.1%,97%{opacity:1}100%{opacity:0}}#l9{animation:s9 14s infinite}@keyframes s9{0%,18.6%{opacity:0}19.1%,97%{opacity:1}100%{opacity:0}}#l10{animation:s10 14s infinite}@keyframes s10{0%,18.6%{opacity:0}19.1%,97%{opacity:1}100%{opacity:0}}#l11{animation:s11 14s infinite}@keyframes s11{0%,18.6%{opacity:0}19.1%,97%{opacity:1}100%{opacity:0}}#l12{animation:s12 14s infinite}@keyframes s12{0%,18.6%{opacity:0}19.1%,97%{opacity:1}100%{opacity:0}}#l13{animation:s13 14s infinite}@keyframes s13{0%,0.0%{opacity:0}0.5%,97%{opacity:1}100%{opacity:0}}#l14{animation:s14 14s infinite}@keyframes s14{0%,42.9%{opacity:0}43.4%,97%{opacity:1}100%{opacity:0}}#l15{animation:s15 14s infinite}@keyframes s15{0%,52.1%{opacity:0}52.6%,97%{opacity:1}100%{opacity:0}}@media(prefers-reduced-motion:reduce){text{animation:none!important}}</style>
-<rect width="1000" height="402" rx="10" fill="#0f172a"/><circle cx="24" cy="22" r="6" fill="#ef4444"/><circle cx="44" cy="22" r="6" fill="#f59e0b"/><circle cx="64" cy="22" r="6" fill="#22c55e"/>
-<text id="l0" class="c" x="20" y="62" xml:space="preserve">$ trendbox find home gym</text>
-<text id="l1" class="g" x="20" y="83" xml:space="preserve">TOPIC  pulls viewers: 15 of 26 channels reached twice their normal with it; with any other video, about 7 would</text>
-<text id="l2" class="o" x="20" y="104" xml:space="preserve"></text>
-<text id="l3" class="o" x="20" y="125" xml:space="preserve">HOT, by times the normal of its own source</text>
-<text id="l4" class="o" x="20" y="146" xml:space="preserve"></text>
-<text id="l5" class="o" x="20" y="167" xml:space="preserve">  54.3x       152K views    2d  Home Gym Setup Under ₹10,000: Buy These 4 Things First</text>
-<text id="l6" class="o" x="20" y="188" xml:space="preserve">             normal 2.8K        Chirag Barjatya  https://www.youtube.com/watch?v=41bnPBLLuZo</text>
-<text id="l7" class="o" x="20" y="209" xml:space="preserve">  42.4x        12K views   14d  2026 Home Gym Tour | My Ultimate Garage Gym for Strength &amp; Athletic P…</text>
-<text id="l8" class="o" x="20" y="230" xml:space="preserve">              normal 286        Nash Seawell   https://www.youtube.com/watch?v=9bZB0t8hRDc</text>
-<text id="l9" class="o" x="20" y="251" xml:space="preserve">  11.2x       112K views   10d  I Built a Home Gym for Under $5,000</text>
-<text id="l10" class="o" x="20" y="272" xml:space="preserve">              normal 10K        Thea Hail  https://www.youtube.com/watch?v=TfNqp-lxdSg</text>
-<text id="l11" class="o" x="20" y="293" xml:space="preserve">  10.5x       8.5K views    8d  This Budget Garage Gym Does It ALL! (Full Tour + Equipment Links)</text>
-<text id="l12" class="o" x="20" y="314" xml:space="preserve">              normal 808        Fitness Sheriff  https://www.youtube.com/watch?v=xGGhh5Fa0Sw</text>
-<text id="l13" class="o" x="20" y="335" xml:space="preserve"></text>
-<text id="l14" class="c" x="20" y="356" xml:space="preserve">$ trendbox find sourdough</text>
-<text id="l15" class="r" x="20" y="377" xml:space="preserve">TOPIC  no clear pull: 4 of 22 channels reached twice their normal with it; with any other video, about 3 would</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 480" role="img" aria-label="trendbox hot lists the top stories, then hot posts by topic, with heat, count, source and age">
+<style>text{font:13.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.c{fill:#fff;font-weight:600}.h{fill:#7dd3fc;font-weight:600}.d{fill:#94a3b8}.o{fill:#cbd5e1}.r{fill:#f87171;font-weight:600}.a{fill:#fbbf24}.w{fill:#94a3b8}</style>
+<rect width="1000" height="480" rx="10" fill="#0f172a"/><circle cx="24" cy="22" r="6" fill="#ef4444"/><circle cx="44" cy="22" r="6" fill="#f59e0b"/><circle cx="64" cy="22" r="6" fill="#22c55e"/>
+<text class="c" x="24" y="62">$ trendbox hot --days 3</text>
+<text class="d" x="24" y="96">TITLE</text>
+<text class="d" x="560" y="96">HEAT</text>
+<text class="d" x="660" y="96">COUNT</text>
+<text class="d" x="790" y="96">SOURCE</text>
+<text class="d" x="935" y="96">AGE</text>
+<text class="h" x="24" y="130">TOP</text>
+<text class="o" x="24" y="152">Bệnh viện K mới đây thông tin thêm về trường hợp của bé, sa…</text>
+<text class="a" x="560" y="152">hot</text>
+<text class="o" x="660" y="152">2M views</text>
+<text class="o" x="790" y="152">Kenh14 +5</text>
+<text class="o" x="935" y="152">2d</text>
+<text class="o" x="24" y="174">Cục CSGT thông tin về clip cô gái ném bóng pickleball lên t…</text>
+<text class="w" x="560" y="174">warm</text>
+<text class="o" x="660" y="174">60K views</text>
+<text class="o" x="790" y="174">VietNamNet +8</text>
+<text class="o" x="935" y="174">2d</text>
+<text class="o" x="24" y="196">6 ô tô tông liên hoàn, cao tốc TPHCM - Trung Lương ùn tắc k…</text>
+<text class="r" x="560" y="196">very hot</text>
+<text class="o" x="660" y="196">411K views</text>
+<text class="o" x="790" y="196">VietNamNet +3</text>
+<text class="o" x="935" y="196">1d</text>
+<text class="o" x="24" y="218">Khoảnh khắc bánh xe rơi khỏi trục văng trúng hai phụ nữ, mộ…</text>
+<text class="a" x="560" y="218">hot</text>
+<text class="o" x="660" y="218">266K views</text>
+<text class="o" x="790" y="218">Dân trí +5</text>
+<text class="o" x="935" y="218">1d</text>
+<text class="o" x="24" y="240">Vợ tài xế bị hành hung ở Lào Cai kể cuộc gọi cầu cứu giữa l…</text>
+<text class="a" x="560" y="240">hot</text>
+<text class="o" x="660" y="240">72K views</text>
+<text class="o" x="790" y="240">VietNamNet +2</text>
+<text class="o" x="935" y="240">2d</text>
+<text class="h" x="24" y="274">POLITICS</text>
+<text class="o" x="24" y="296">Tổng thống Trump tuyên bố Mỹ tấn công Cuba</text>
+<text class="r" x="560" y="296">very hot</text>
+<text class="o" x="660" y="296">1.7K replies</text>
+<text class="o" x="790" y="296">VOZ Điểm báo</text>
+<text class="o" x="935" y="296">?</text>
+<text class="o" x="24" y="318">Gia tộc Ceaușescu ở Romania đã bị xét xử và hành quyết như …</text>
+<text class="a" x="560" y="318">hot</text>
+<text class="o" x="660" y="318">184 replies</text>
+<text class="o" x="790" y="318">VOZ Điểm báo</text>
+<text class="o" x="935" y="318">?</text>
+<text class="h" x="24" y="352">ECONOMY</text>
+<text class="o" x="24" y="374">Tồn kho chung cư đạt 70.609 căn: Hàng &#x27;ế&#x27; hay vượt khả năng…</text>
+<text class="a" x="560" y="374">hot</text>
+<text class="o" x="660" y="374">344 replies</text>
+<text class="o" x="790" y="374">VOZ Điểm báo</text>
+<text class="o" x="935" y="374">?</text>
+<text class="o" x="24" y="396">Vàng được dự báo là kim loại sinh lời tốt nhất trong năm 20…</text>
+<text class="a" x="560" y="396">hot</text>
+<text class="o" x="660" y="396">678K views</text>
+<text class="o" x="790" y="396">Theanh28</text>
+<text class="o" x="935" y="396">2d</text>
+<text class="h" x="24" y="430">SCIENCE</text>
+<text class="o" x="24" y="452">Những ngày gần đây, khi truy cập Facebook hoặc Instagram, n…</text>
+<text class="a" x="560" y="452">hot</text>
+<text class="o" x="660" y="452">1M views</text>
+<text class="o" x="790" y="452">VTV24</text>
+<text class="o" x="935" y="452">3d</text>
 </svg>

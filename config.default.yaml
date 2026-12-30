@@ -3,6 +3,8 @@
 #   url    a TikTok or YouTube channel, Hacker News, Google Trends, or any feed
 #   name   what to call it in the results; optional
 #   tags   what `trendbox hot --tag` chooses by; optional, any words. Here: country or language, topics, kind
+#   topic      the one subject of all its posts, as in science; optional
+#   confirms   true for a source that only adds to the stories of others; its posts are not shown alone; optional
 
 sources:
   # Technology, in English
