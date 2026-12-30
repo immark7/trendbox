@@ -19,8 +19,7 @@ const FrontPage = z.object({
 });
 
 export const hackernews: Provider = {
-  name: "hackernews",
-  example: "https://news.ycombinator.com",
+  name: "Hacker News",
   owns: (url) => url.hostname === "news.ycombinator.com",
   async listPosts() {
     const { hits } = await fetchJson(API, FrontPage);

@@ -5,8 +5,6 @@ import type { Provider } from "./provider.ts";
 import { parsePosts } from "./shared/feed-posts.ts";
 
 export const feed: Provider = {
-  name: "feed",
-  example: "https://lobste.rs/rss",
   owns: () => true,
   async listPosts(url) {
     const text = await fetchText(url.href);

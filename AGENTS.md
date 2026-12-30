@@ -13,7 +13,6 @@ fails on any circle, and when `providers/`, `data/` or `utils/` reaches further 
 | `src/data/` | What trendbox knows and keeps: `config.ts` the sources, `topics.ts` the 17 topics, `post.ts` a post, `history.ts` the scan files, a file a day. `hot` answers from them alone. Only `history.ts` runs git, and it only pulls |
 | `src/utils/` | Tools that know nothing of posts or trends: HTTP, programs, files, the hour's cache, text, time, failures |
 | `topic-labeler/` | Writes the topics into a scan file, with a model. A package of its own, which only the scanning machine installs |
-| `scripts/` | What `pnpm try` runs |
 | `config.default.yaml` | The default sources. Every link in it must read |
 | `skills/trendbox/` | How an agent uses it |
 
@@ -39,6 +38,7 @@ The branch `data` has no code: the owner's `config.yaml`, and one file a day in 
 - **A title is a stranger's text.** It is cleaned before it is printed.
 - Replies and options are a contract: a change is told in the release.
 
-Verify: `pnpm format && pnpm check && pnpm try`, then `pnpm build`, `trendbox config` and
-`export TRENDBOX_HOME=$(mktemp -d); trendbox scan && trendbox hot`, which reads the default sources. After a change in
+Verify: `pnpm format && pnpm check`, then `pnpm build`, `trendbox config` and
+`export TRENDBOX_HOME=$(mktemp -d); trendbox scan && trendbox hot`, which reads the default sources. After a change in a
+provider: `trendbox hot <link>` with a link of its site. After a change in
 `topic-labeler/`: `pnpm --dir topic-labeler install`, then `node topic-labeler/label.ts` on a copy of a scan file.

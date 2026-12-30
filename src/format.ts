@@ -3,6 +3,7 @@
 import type { ConfigReport } from "./commands/config.ts";
 import type { Found, Topic as Measured } from "./commands/find.ts";
 import type { Scanned } from "./commands/scan.ts";
+import { toSource } from "./data/config.ts";
 import type { Topic, TopicName } from "./data/topics.ts";
 import { findProvider } from "./providers/index.ts";
 import type { RankedPost, Ranking, RatedPost, Reach, Story } from "./ranking/rank.ts";
@@ -120,14 +121,14 @@ function shorten<T extends RatedPost>(posts: T[]): T[] {
 function toRow(one: Story | RankedPost | RatedPost): Row {
   const post = "posts" in one ? one.posts[0]! : one;
   const { count, unit, publishedAt, source, sourceUrl, url } = post;
-  const { site } = findProvider(sourceUrl);
-  const where = site && !source.includes("/") ? `${site} ${source}` : source; // a source without a name is called by its link
+  const { name } = findProvider(sourceUrl);
+  const told = !name || source.includes(name) || source === toSource(sourceUrl).name; // a source without a name is called by its link
   const others = "posts" in one ? ` +${one.sources - 1}` : "";
   return {
     title: one.title,
     heat: tellHeat(post),
     count: count === null ? "?" : `${compact.format(count)} ${unit}`,
-    source: cut(where, SOURCE - others.length) + others,
+    source: cut(told ? source : `${name} ${source}`, SOURCE - others.length) + others,
     age: formatAge(publishedAt),
     url,
     topics: ("topics" in one && one.topics) || [],
