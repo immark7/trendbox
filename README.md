@@ -63,18 +63,15 @@ It reads TikTok accounts, YouTube channels, Hacker News, Google Trends, and any 
 
 ## Scan every day
 
-Run `trendbox scan` daily, or let GitHub do it: [scan.yml](.github/workflows/scan.yml) scans twice a day in your copy of
-this repository and saves a file a day in the branch `data`. Give that branch your `config.yaml` with the line `scans: scans`, then use it as your
-config folder:
+Run `trendbox scan` daily, or let GitHub do it: in your own copy of this repository, put your sources in
+[config.yaml](config.yaml), and [scan.yml](.github/workflows/scan.yml) scans them twice a day into [data/](data), a file a day.
+Use that copy as your config folder, and `hot` fetches new scans by itself:
 
 ```bash
-git clone -b data <your repository> ~/.config/trendbox
+git clone <your repository> ~/.config/trendbox
 ```
 
-`hot` then fetches new scans by itself.
-
-**The scans here are open too**, mostly Vietnamese news and TikTok: [a file a day](https://github.com/immark7/trendbox/tree/data/scans). Here is
-[what is in a file](https://github.com/immark7/trendbox/blob/data/README.md).
+**The scans here are open too**, mostly Vietnamese news and TikTok: see [data/](data).
 
 ## Good to know
 

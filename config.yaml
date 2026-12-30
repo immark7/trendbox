@@ -1,0 +1,159 @@
+# The folder with one file a day, written by the scan on GitHub
+scans: data
+
+# The sources trendbox reads: each chosen on measured numbers of 2026-12-28 to 30. Tags: country, topics, kind.
+
+sources:
+  # Short videos about money, for the same viewers
+  - name: Quốc Thích Kinh Tế
+    url: https://www.tiktok.com/@quocthichkinhte
+    tags: [vn, money, personal, creator]
+
+  - name: Nguyễn Trang
+    url: https://www.tiktok.com/@nguyentrangtkneu
+    tags: [vn, money, personal, creator]
+
+  - name: Long và Sóc
+    url: https://www.tiktok.com/@longvasocbc1
+    tags: [vn, money, personal, creator]
+
+  # Short videos that explain companies and the economy
+  - name: Người Quan Sát Kinh tế
+    url: https://www.tiktok.com/@nqs.kinhte
+    tags: [vn, money, business, creator]
+
+  # News as people see it on TikTok
+  - name: Kenh14
+    url: https://www.tiktok.com/@kenh14official
+    tags: [vn, news, press]
+
+  - name: VTC News
+    url: https://www.tiktok.com/@vtcnews
+    tags: [vn, news, press]
+
+  - name: VTV24
+    url: https://www.tiktok.com/@vtv24news
+    tags: [vn, news, press]
+
+  - name: Thanh Niên
+    url: https://www.tiktok.com/@baothanhnien.official
+    tags: [vn, news, press]
+
+  - name: Tuổi Trẻ
+    url: https://www.tiktok.com/@baotuoitre
+    tags: [vn, news, press]
+
+  - name: Dân trí
+    url: https://www.tiktok.com/@dantri.com.vn
+    tags: [vn, news, press]
+
+  - name: VnExpress
+    url: https://www.tiktok.com/@vnexpress.official
+    tags: [vn, news, press]
+
+  - name: VietNamNet
+    url: https://www.tiktok.com/@vietnamnet.vn
+    tags: [vn, news, press]
+
+  # Daily life and entertainment
+  - name: Theanh28
+    url: https://www.tiktok.com/@theanh28entertainment
+    tags: [vn, life, creator]
+
+  - name: Beatvn
+    url: https://www.tiktok.com/@beatvn_official
+    tags: [vn, life, creator]
+
+  - name: Thể Thao 247
+    url: https://www.tiktok.com/@thethao247.vn
+    tags: [vn, life, creator]
+
+  # Things explained
+  - name: thuduyenvechuyen
+    url: https://www.tiktok.com/@thuduyenvechuyen
+    tags: [vn, explainer, creator]
+
+  - name: nguocmahay
+    url: https://www.tiktok.com/@nguocmahay
+    tags: [vn, explainer, creator]
+
+  # Stories
+  - name: an.nhien1303
+    url: https://www.tiktok.com/@an.nhien1303
+    tags: [vn, story, creator]
+
+  - name: hosomat91
+    url: https://www.tiktok.com/@hosomat91
+    tags: [vn, story, creator]
+
+  # What people argue about
+  - name: VOZ Điểm báo
+    url: https://voz.vn/f/diem-bao.33/index.rss
+    tags: [vn, news, forum]
+
+  # Facts of the day; a feed has no counts, so its posts have no heat
+  - name: VnExpress Kinh doanh
+    url: https://vnexpress.net/rss/kinh-doanh.rss
+    tags: [vn, money, press]
+
+  # Newspapers, read only to tell how widespread a story is. Free for a person, by their own terms. Each has the name of the
+  # paper's TikTok account, for one paper is one voice. VietNamNet offers no such page, so it is not here
+  - name: Dân trí
+    url: https://dantri.com.vn/rss/thoi-su.rss
+    tags: [vn, news, press]
+    confirms: true
+
+  - name: Dân trí
+    url: https://dantri.com.vn/rss/phap-luat.rss
+    tags: [vn, news, press]
+    confirms: true
+
+  - name: Dân trí
+    url: https://dantri.com.vn/rss/doi-song.rss
+    tags: [vn, news, press]
+    confirms: true
+
+  - name: Thanh Niên
+    url: https://thanhnien.vn/rss/thoi-su.rss
+    tags: [vn, news, press]
+    confirms: true
+
+  - name: Thanh Niên
+    url: https://thanhnien.vn/rss/thoi-su/phap-luat.rss
+    tags: [vn, news, press]
+    confirms: true
+
+  - name: Thanh Niên
+    url: https://thanhnien.vn/rss/doi-song.rss
+    tags: [vn, news, press]
+    confirms: true
+
+  - name: Tuổi Trẻ
+    url: https://tuoitre.vn/rss/thoi-su.rss
+    tags: [vn, news, press]
+    confirms: true
+
+  - name: Tuổi Trẻ
+    url: https://tuoitre.vn/rss/phap-luat.rss
+    tags: [vn, news, press]
+    confirms: true
+
+  - name: Tuổi Trẻ
+    url: https://tuoitre.vn/rss/nhip-song-tre.rss
+    tags: [vn, news, press]
+    confirms: true
+
+  - name: VnExpress
+    url: https://vnexpress.net/rss/thoi-su.rss
+    tags: [vn, news, press]
+    confirms: true
+
+  - name: VnExpress
+    url: https://vnexpress.net/rss/phap-luat.rss
+    tags: [vn, news, press]
+    confirms: true
+
+  - name: VnExpress
+    url: https://vnexpress.net/rss/gia-dinh.rss
+    tags: [vn, news, press]
+    confirms: true

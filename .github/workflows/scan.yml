@@ -1,5 +1,4 @@
-# Reads the sources twice a day, tells the topics of new posts, and saves the day in the branch `data`: config.yaml, and one
-# file a day in scans/.
+# Reads the sources of config.yaml twice a day, tells the topics of new posts, and saves the day as a file in data/.
 name: scan
 on:
   schedule:
@@ -14,13 +13,9 @@ jobs:
     timeout-minutes: 45
     env:
       TZ: Asia/Ho_Chi_Minh
-      TRENDBOX_HOME: ${{ github.workspace }}/home
+      TRENDBOX_HOME: ${{ github.workspace }}
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/checkout@v7
-        with:
-          ref: data
-          path: home
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
@@ -35,11 +30,10 @@ jobs:
       - name: topics
         continue-on-error: true # without them the scan is still good
         timeout-minutes: 20
-        run: node scripts/label-topics.ts "$(ls home/scans/*.jsonl | tail -1)"
-      - working-directory: home
-        run: |
+        run: node scripts/label-topics.ts "$(ls data/*.jsonl | tail -1)"
+      - run: |
           git config user.name github-actions
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git add scans
+          git add data
           git commit -m "scan of $(date +%F)"
           git pull --rebase && git push
