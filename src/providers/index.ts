@@ -7,7 +7,7 @@ import type { Found, Provider } from "./provider.ts";
 import { tiktok } from "./tiktok.ts";
 import { youtube } from "./youtube.ts";
 
-export const providers: Provider[] = [tiktok, youtube, hackernews, googletrends, feed]; // `feed` owns every link, so it is last
+const providers: Provider[] = [tiktok, youtube, hackernews, googletrends, feed]; // `feed` owns every link, so it is last
 
 /** The provider that owns `url`. */
 export function findProvider(url: string): Provider {

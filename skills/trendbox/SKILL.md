@@ -37,9 +37,9 @@ trendbox measures, you judge. It gives two kinds of evidence:
    It answers from the saved scans in about 2 seconds. When it fails with `run: trendbox scan` as the `hint`, no scan is there:
    run that in the background, since many TikTok accounts take minutes, then ask again.
 
-   When the config has `scans`, GitHub scans twice a day, about 13:17 and 01:17 Vietnam time, sometimes hours later, and `hot`
-   brings that in by itself. Never run `trendbox scan` there, since the file it changes blocks the next pull: when no scan is
-   there, tell the person that the scan on GitHub is not running.
+   When the config's folder is a git clone, GitHub scans twice a day, about 13:17 and 01:17 Vietnam time, sometimes hours later,
+   and `hot` brings that in by itself. Never run `trendbox scan` there, since the file it changes blocks the next pull: when no
+   scan is there, tell the person that the scan on GitHub is not running.
 
    For a channel about some subjects, add the topics that suit it: `trendbox hot --days 3 --topic health,science` keeps what
    is about any of them. Name neighbours too: a person's story may be under `human-interest` or `society`. When it gives too few,
@@ -123,8 +123,8 @@ trendbox measures, you judge. It gives two kinds of evidence:
 
 **To follow a source**, try it with `trendbox hot <link>` (a found video names its channel in `sourceUrl`), then add `url`, `name`
 and `tags` to the config's `file`, with tags that are in use where they fit. When all its posts are on one
-subject, add for example `topic: science`, which replaces the model's. When `own` is false, run `trendbox config --init` first.
-When the config has `scans`, commit and push the config's folder after the edit, or the scan on GitHub will not read the new source.
+subject, add for example `topic: science`, which replaces the model's. When the config's folder is a git clone, commit and
+push it after the edit, or the scan on GitHub will not read the new source.
 
 On failure, `error.code` says what to do: `usage` correct the command or the config; `source` nothing could be read, so follow
 `hint`, or try later or other words; `setup` tell the person, with `hint`; `bug` stop and report.

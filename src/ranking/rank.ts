@@ -9,10 +9,11 @@ import { cleanLine, cutText } from "../utils/text.ts";
 import { DAY } from "../utils/time.ts";
 import { findNormal, findPlaces, isThin } from "./heat.ts";
 
-const BEST = 0.1; // the share of its source that a hot post is in
 const WELL = 1 / 3; // the share in which a post did well
 const CARRY = 3; // sources that carry a story, from which it is widespread
 const DID_WELL = 2; // of them, where it also did well
+/** The share of its source that a hot post is in. */
+export const BEST = 0.1;
 /** Times the normal from which a post did better than its source always does. */
 export const HOT = 2;
 

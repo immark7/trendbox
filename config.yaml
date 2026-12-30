@@ -1,7 +1,10 @@
-# The folder with one file a day, written by the scan on GitHub
-scans: data
-
-# The sources trendbox reads: each chosen on measured numbers of 2026-12-28 to 30. Tags: country, topics, kind.
+# The sources trendbox reads. GitHub scans them twice a day into data/.
+#
+#   url        a TikTok or YouTube channel, Hacker News, Google Trends, or any feed
+#   name       what to call it in the results; optional
+#   tags       what `trendbox hot --tag` chooses by; optional, any words. Here: country, topics, kind
+#   topic      the one subject of all its posts, as in science; optional
+#   confirms   true for a source that only adds to the stories of others; its posts are not shown alone; optional
 
 sources:
   # Short videos about money, for the same viewers

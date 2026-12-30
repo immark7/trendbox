@@ -27,7 +27,7 @@
     "trendbox": "dist/cli.js"
   },
   "files": [
-    "config.default.yaml",
+    "config.yaml",
     "dist",
     "skills"
   ],

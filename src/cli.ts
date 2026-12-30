@@ -59,9 +59,8 @@ program
 program
   .command("config")
   .description("show your sources, their tags and the file they are in")
-  .option("--init", "first make a file of your own, a copy of the default")
   .option("--json", "print JSON")
-  .action((options: { init?: boolean }) => print(showConfig(options), formatConfig));
+  .action(() => print(showConfig(), formatConfig));
 
 function print<T>(data: T, format: (data: T) => string): void {
   console.log(json ? JSON.stringify({ ok: true, data }) : format(data));

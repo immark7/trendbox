@@ -14,7 +14,7 @@ Needs Node 24.15 or later, on Linux or macOS.
 ```bash
 git clone https://github.com/immark7/trendbox && cd trendbox
 pnpm install && pnpm build && npm install -g .
-trendbox scan
+trendbox hot
 ```
 
 ## Use
@@ -26,7 +26,7 @@ trendbox hot --topic health   # only one topic, or more: health,science
 trendbox hot --tag vn,news    # only the sources with these tags
 trendbox hot <link>           # one channel or feed, read now
 trendbox find home coffee     # does this topic pull viewers on YouTube?
-trendbox scan                 # read all your sources, and save the day
+trendbox scan                 # read all sources and save the day; GitHub does it for you
 trendbox config               # your sources, and the file they are in
 ```
 
@@ -46,32 +46,24 @@ Add `--json` for all the details. Agents: see [the skill](skills/trendbox/SKILL.
 **Topics:** arts, conflict, crime, disaster, economy, education, environment, health, human-interest, labour, lifestyle, politics,
 religion, science, society, sport, weather. A free model gives them during the scan on GitHub, and is wrong in about 2 of 10.
 
-## Your sources
+The scans come with the repository: GitHub reads the sources of [config.yaml](config.yaml) twice a day, mostly Vietnamese news and
+TikTok, and saves [a file a day](data). `hot` fetches the new ones by itself.
 
-`trendbox config --init` gives you `~/.config/trendbox/config.yaml` to edit:
+## Your own sources
 
-```yaml
-sources:
-  - url: https://www.youtube.com/@some-cook
-    name: Some Cook     # optional
-    tags: [en, food]    # optional
-```
+1. Fork this repository, and allow Actions in the fork.
+2. Put your sources in `config.yaml`, which tells of every option:
 
-[config.default.yaml](config.default.yaml) tells of every option.
+   ```yaml
+   sources:
+     - url: https://www.youtube.com/@some-cook
+       name: Some Cook     # optional
+       tags: [en, food]    # optional
+   ```
+
+3. Install from your fork. GitHub now scans your sources.
 
 It reads TikTok accounts, YouTube channels, Hacker News, Google Trends, and any RSS, Atom or JSON feed.
-
-## Scan every day
-
-Run `trendbox scan` daily, or let GitHub do it: in your own copy of this repository, put your sources in
-[config.yaml](config.yaml), and [scan.yml](.github/workflows/scan.yml) scans them twice a day into [data/](data), a file a day.
-Use that copy as your config folder, and `hot` fetches new scans by itself:
-
-```bash
-git clone <your repository> ~/.config/trendbox
-```
-
-**The scans here are open too**, mostly Vietnamese news and TikTok: see [data/](data).
 
 ## Good to know
 

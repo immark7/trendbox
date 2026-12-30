@@ -13,7 +13,6 @@ jobs:
     timeout-minutes: 45
     env:
       TZ: Asia/Ho_Chi_Minh
-      TRENDBOX_HOME: ${{ github.workspace }}
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6

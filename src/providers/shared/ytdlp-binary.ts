@@ -6,9 +6,9 @@ import { join } from "node:path";
 import { Failure } from "../../utils/failure.ts";
 import { fetchBytes } from "../../utils/http.ts";
 import { dataDir, writeWhole } from "../../utils/storage.ts";
+import { DAY } from "../../utils/time.ts";
 
 const RELEASE = "https://github.com/yt-dlp/yt-dlp/releases/latest/download/";
-const FRESH = 24 * 3600 * 1000; // milliseconds until it is asked again whether there is a newer release
 
 const ASSETS: Record<string, string> = {
   "linux x64": "yt-dlp_linux",
@@ -33,7 +33,7 @@ async function findProgram(): Promise<string> {
 async function keepLatest(asset: string): Promise<string> {
   const file = join(dataDir("bin"), "yt-dlp");
   const checkedAt = statSync(file, { throwIfNoEntry: false })?.mtimeMs;
-  if (checkedAt && Date.now() - checkedAt < FRESH) return file;
+  if (checkedAt && Date.now() - checkedAt < DAY) return file;
   try {
     const sums = (await fetchBytes(`${RELEASE}SHA2-256SUMS`, "yt-dlp's checksum")).toString("utf8").split("\n");
     const isLatest = (bytes: Buffer) => sums.includes(`${createHash("sha256").update(bytes).digest("hex")}  ${asset}`);
