@@ -30,14 +30,12 @@ jobs:
       - run: node dist/cli.js scan
       - uses: actions/cache@v6
         with:
-          path: topic-labeler/model
-          key: model-${{ hashFiles('topic-labeler/label.ts') }}
+          path: model
+          key: model-${{ hashFiles('scripts/label-topics.ts') }}
       - name: topics
         continue-on-error: true # without them the scan is still good
         timeout-minutes: 20
-        run: |
-          pnpm --dir topic-labeler install --frozen-lockfile
-          node topic-labeler/label.ts "$(ls home/scans/*.jsonl | tail -1)"
+        run: node scripts/label-topics.ts "$(ls home/scans/*.jsonl | tail -1)"
       - working-directory: home
         run: |
           git config user.name github-actions

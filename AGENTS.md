@@ -12,7 +12,7 @@ fails on any circle, and when `providers/`, `data/` or `utils/` reaches further 
 | `src/providers/` | One file a site. `provider.ts` is the interface, `index.ts` the list. A provider never imports another; what they share, as yt-dlp and feeds, is in `shared/` |
 | `src/data/` | What trendbox knows and keeps: `config.ts` the sources, `topics.ts` the 17 topics, `post.ts` a post, `history.ts` the scan files, a file a day. `hot` answers from them alone. Only `history.ts` runs git, and it only pulls |
 | `src/utils/` | Tools that know nothing of posts or trends: HTTP, programs, files, the hour's cache, text, time, failures |
-| `topic-labeler/` | Writes the topics into a scan file, with a model. A package of its own, which only the scanning machine installs |
+| `scripts/label-topics.ts` | Writes the topics into a scan file, with a model that it fetches into `model/`. Run by GitHub after a scan, never by trendbox |
 | `config.default.yaml` | The default sources. Every link in it must read |
 | `skills/trendbox/` | How an agent uses it |
 
@@ -25,7 +25,7 @@ The branch `data` has no code: the owner's `config.yaml`, and one file a day in 
   a story by the number of sources it did well in.
   Few reactions set a post apart; they never change its place. How a topic does is the same signal, counted over channels.
 - **trendbox knows topics, not the model.** It reads the field `topics` of a scan file and works without it. The model, its names and its
-  library stay in `topic-labeler/`. A post alone is often mistaken, so a story takes the mean of its posts.
+  library stay in `scripts/label-topics.ts`. A post alone is often mistaken, so a story takes the mean of its posts.
 - **A scan file has the start of a text only**, the 40 words that are used, for it is public and the text is not ours.
 - **The 17 topics are a contract**: they are in every saved scan and never change their name or meaning.
 - **Check at the edge, once.** `commander` checks arguments, `zod` the config and what a site answers.
@@ -41,4 +41,4 @@ The branch `data` has no code: the owner's `config.yaml`, and one file a day in 
 Verify: `pnpm format && pnpm check`, then `pnpm build`, `trendbox config` and
 `export TRENDBOX_HOME=$(mktemp -d); trendbox scan && trendbox hot`, which reads the default sources. After a change in a
 provider: `trendbox hot <link>` with a link of its site. After a change in
-`topic-labeler/`: `pnpm --dir topic-labeler install`, then `node topic-labeler/label.ts` on a copy of a scan file.
+`scripts/label-topics.ts`: run it on a copy of a scan file.
