@@ -4,6 +4,10 @@ History of this skill, newest first. `SKILL.md` describes only the current behav
 
 Last reviewed: 2026-12-30
 
+## v2.1.1 — 2026-12-30
+- Changed: SOURCE names TikTok or YouTube before the source, as the table now does.
+- Removed: text said twice, on `place`, `partial`, `gained` and when not to scan. Each stands once; no rule is gone.
+
 ## v2.1.0 — 2026-12-30
 - Changed: skim the new short table of `trendbox hot` first, and take the JSON only for the candidates, because the table of 3 days
   is about 7 KB and the JSON 115 KB. Removed: the `jq` lines that only listed titles.
