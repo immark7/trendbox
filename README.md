@@ -186,7 +186,8 @@ link.
 
 - **place** (`3 of 140`): the post's place by count among the recent posts of its own source: the last 150 of a TikTok account,
   30 of a YouTube channel, all that a feed lists, and with them the saved ones of the days you ask for. **Hot** is the best
-  tenth, when it also has at least twice the source's normal. Times the normal alone does not compare: one news account reaches 5x with every tenth post, another 99x.
+  tenth, when it also has at least twice the source's normal. Times the normal alone does not compare: one
+  news account reaches 5x with every tenth post, another 99x.
 - **thin**: posts with views for the best tenth, but under 5 likes, comments and shares together per 1,000 views. Most are
   advertisements; bought views would look the same, and now and then a real post does. They are listed apart, in the JSON, and
   do not count for places. Only where the site gives likes, which is TikTok.
