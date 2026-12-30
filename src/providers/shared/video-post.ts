@@ -1,7 +1,7 @@
 /** Shared by the video sites that yt-dlp reads: a video as a post. */
 
-import type { Video } from "../../core/ytdlp.ts";
-import type { Post } from "../provider.ts";
+import type { Post } from "../../data/post.ts";
+import type { Video } from "./ytdlp.ts";
 
 export function toPost(video: Video): Post {
   return {

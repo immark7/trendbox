@@ -1,10 +1,10 @@
 /** A YouTube channel. Its videos and its Shorts are two links, for their views do not compare. */
 
 import { z } from "zod";
-import { fetchJson } from "../core/http.ts";
-import { listVideos } from "../core/ytdlp.ts";
+import { fetchJson } from "../utils/http.ts";
 import { type Found, isOn, type Provider } from "./provider.ts";
-import { toPost } from "./utils/video-post.ts";
+import { toPost } from "./shared/video-post.ts";
+import { listVideos } from "./shared/ytdlp.ts";
 
 const CHANNEL = /^\/(@[^/]+|(channel|c|user)\/[^/]+)\/?$/; // the channel's own page, which has no videos of itself
 

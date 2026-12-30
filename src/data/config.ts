@@ -6,8 +6,8 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { LineCounter, parseDocument } from "yaml";
 import { z } from "zod";
-import { Failure } from "./failure.ts";
-import { ownConfigFile } from "./storage.ts";
+import { Failure } from "../utils/failure.ts";
+import { ownConfigFile } from "../utils/storage.ts";
 import { TopicName } from "./topics.ts";
 
 const DEFAULT = fileURLToPath(new URL("../../config.default.yaml", import.meta.url));

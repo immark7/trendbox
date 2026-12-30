@@ -1,8 +1,8 @@
 /** The titles as their authors wrote them, where a site lists them translated. */
 
-import { cleanLine } from "../core/text.ts";
+import type { Post } from "../data/post.ts";
 import { findProvider } from "../providers/index.ts";
-import type { Post } from "../providers/provider.ts";
+import { cleanLine } from "../utils/text.ts";
 
 const AT_ONCE = 8;
 

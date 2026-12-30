@@ -1,6 +1,6 @@
 /** How hot a post is for the place it was posted in. */
 
-import type { Post } from "../providers/provider.ts";
+import type { Post } from "../data/post.ts";
 
 const ENOUGH = 10; // counted posts; with fewer there is no telling what is normal
 const FEW = 5; // reactions per 1,000 views; posts of ordinary accounts get 20 to 50, advertisements often less than 2

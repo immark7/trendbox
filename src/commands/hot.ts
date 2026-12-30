@@ -1,13 +1,14 @@
 /** `hot`: the best posts of each source, by its own measure, and the stories that many of them carry. */
 
-import { readConfig, type Source, toSource } from "../core/config.ts";
-import { type Failed, Failure } from "../core/failure.ts";
-import type { Topic, TopicName } from "../core/topics.ts";
-import { pullScans, recallPosts, type Saved, toDay, toSaved } from "../history.ts";
+import { readConfig, type Source, toSource } from "../data/config.ts";
+import { pullScans, recallPosts, type Saved, toSaved } from "../data/history.ts";
+import type { Topic, TopicName } from "../data/topics.ts";
 import { isAbout, type RankedPost, type Ranking, type Reach, rankPosts, rankStories } from "../ranking/rank.ts";
 import { findStories } from "../ranking/story.ts";
 import { readSources } from "../reading/read.ts";
 import { restoreTitles } from "../reading/titles.ts";
+import { type Failed, Failure } from "../utils/failure.ts";
+import { DAY, toDay } from "../utils/time.ts";
 
 export interface HotOptions {
   tag: string[];
@@ -15,8 +16,6 @@ export interface HotOptions {
   topic: TopicName[];
   days: number;
 }
-
-const DAY = 24 * 3600_000;
 
 /** Reads `links` now. Without any, it answers from the scans of the sources in the config. */
 export async function findHot(links: string[], { tag: tags, topic: topics, days }: HotOptions): Promise<Ranking> {

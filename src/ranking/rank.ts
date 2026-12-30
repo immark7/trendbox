@@ -1,14 +1,14 @@
 /** Turns posts into the replies of `hot` and `find`: how hot each is, in order. */
 
-import type { Source } from "../core/config.ts";
-import type { Failed } from "../core/failure.ts";
-import { cleanLine, cutText } from "../core/text.ts";
-import { chooseTopics, TOPICS, type Topic, type TopicName } from "../core/topics.ts";
-import type { Saved, SavedPost } from "../history.ts";
-import type { Post } from "../providers/provider.ts";
+import type { Source } from "../data/config.ts";
+import type { Saved, SavedPost } from "../data/history.ts";
+import type { Post } from "../data/post.ts";
+import { chooseTopics, TOPICS, type Topic, type TopicName } from "../data/topics.ts";
+import type { Failed } from "../utils/failure.ts";
+import { cleanLine, cutText } from "../utils/text.ts";
+import { DAY } from "../utils/time.ts";
 import { findNormal, findPlaces, isThin } from "./heat.ts";
 
-const DAY = 24 * 3600_000;
 const BEST = 0.1; // the share of its source that a hot post is in
 const WELL = 1 / 3; // the share in which a post did well
 const CARRY = 3; // sources that carry a story, from which it is widespread

@@ -12,9 +12,9 @@ import { showConfig } from "./commands/config.ts";
 import { findTopic } from "./commands/find.ts";
 import { findHot, type HotOptions } from "./commands/hot.ts";
 import { scanAll } from "./commands/scan.ts";
-import { Failure } from "./core/failure.ts";
-import { TopicName } from "./core/topics.ts";
+import { TopicName } from "./data/topics.ts";
 import { formatConfig, formatFound, formatRanking, formatScan } from "./format.ts";
+import { Failure } from "./utils/failure.ts";
 
 const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as {
   version: string;

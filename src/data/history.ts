@@ -4,15 +4,15 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
-import { readConfig, type Source } from "./core/config.ts";
-import type { Failed } from "./core/failure.ts";
-import { run } from "./core/process.ts";
-import { dataDir, writeWhole } from "./core/storage.ts";
-import { cutText } from "./core/text.ts";
-import { Topic } from "./core/topics.ts";
-import type { Post } from "./providers/provider.ts";
+import type { Failed } from "../utils/failure.ts";
+import { run } from "../utils/process.ts";
+import { dataDir, writeWhole } from "../utils/storage.ts";
+import { cutText } from "../utils/text.ts";
+import { DAY, toDay } from "../utils/time.ts";
+import { readConfig, type Source } from "./config.ts";
+import type { Post } from "./post.ts";
+import { Topic } from "./topics.ts";
 
-const DAY = 24 * 3600_000;
 const PATIENCE = 30_000; // milliseconds for git
 const PINNED = 3; // old posts that a TikTok account can keep at its top; they do not tell how far back its list goes
 const CARRIED = 7; // days in which a post keeps its text and topics while its source does not list it
@@ -131,11 +131,6 @@ export function saveTexts(texts: Map<string, string>): void {
       return text === undefined ? line : { ...line, text: cutText(text), topics: undefined };
     }),
   );
-}
-
-/** `2026-12-30`, where the machine is. */
-export function toDay(time: number): string {
-  return new Date(time).toLocaleDateString("sv");
 }
 
 /** The files of the last `days` and today, from old to new. */

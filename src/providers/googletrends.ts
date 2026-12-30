@@ -1,8 +1,8 @@
 /** What a country searches for today; the country is the link's `geo`. */
 
-import { fetchText } from "../core/http.ts";
+import { fetchText } from "../utils/http.ts";
 import type { Provider } from "./provider.ts";
-import { parsePosts } from "./utils/feed-posts.ts";
+import { parsePosts } from "./shared/feed-posts.ts";
 
 export const googletrends: Provider = {
   name: "googletrends",
