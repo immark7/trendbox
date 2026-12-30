@@ -1,6 +1,6 @@
 /** Which posts tell the same story: those that share rare words and are close in time. No model, only counting. */
 
-import type { Post } from "./providers/provider.ts";
+import type { Post } from "../providers/provider.ts";
 
 const DAY = 24 * 3600_000;
 const GAP = 3; // days between two posts; the same words later are more often another event

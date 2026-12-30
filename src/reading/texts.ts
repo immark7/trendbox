@@ -2,9 +2,9 @@
 
 import { setTimeout } from "node:timers/promises";
 import { Failure, RateLimit } from "../core/failure.ts";
-import { saveText } from "../history.ts";
+import { saveText } from "../history/history.ts";
 import { findProvider } from "../providers/index.ts";
-import type { RankedPost } from "./rank.ts";
+import type { Post } from "../providers/provider.ts";
 import type { Failed } from "./read.ts";
 
 const PAUSE = 1000; // milliseconds between two posts
@@ -12,7 +12,7 @@ const PATIENCE = 3; // failures in a row; one can be a post that was taken down,
 
 /** Reads and saves the text of each of `posts` that has none yet, one after another. It gives up at a limit of the site, and
  *  says so; the next scan asks for the rest. */
-export async function readTexts(posts: RankedPost[]): Promise<Failed[]> {
+export async function readTexts(posts: (Post & { source: string })[]): Promise<Failed[]> {
   let failures = 0;
   for (const { url, source, text } of posts) {
     const provider = findProvider(url);

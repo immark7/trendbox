@@ -4,11 +4,12 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
-import { readConfig } from "./core/config.ts";
-import { Failure } from "./core/failure.ts";
-import { run } from "./core/process.ts";
-import { writeWhole } from "./core/storage.ts";
-import { Topic } from "./core/topics.ts";
+import { readConfig } from "../core/config.ts";
+import { Failure } from "../core/failure.ts";
+import { run } from "../core/process.ts";
+import { writeWhole } from "../core/storage.ts";
+import { cutText } from "../core/text.ts";
+import { Topic } from "../core/topics.ts";
 import { hasFile, keepFile, readToday, savePosts, toDay } from "./history.ts";
 
 const PATIENCE = 30_000; // milliseconds for git
@@ -56,7 +57,9 @@ export function writeScan(): { file: string; posts: number } {
   const { scans, sources, file: config } = readConfig();
   if (!scans) throw new Failure("usage", `${config} names no folder for scans`, "add to it: scans: scans");
   const lines = sources.flatMap((source) =>
-    readToday(source).map((post) => JSON.stringify({ source: source.url, ...post })),
+    readToday(source).map(({ title, url, text, ...post }) =>
+      JSON.stringify({ source: source.url, title, url, text: text && cutText(text), ...post }),
+    ),
   );
   const file = join(scans, `${toDay(Date.now())}.jsonl`);
   writeWhole(file, Buffer.from(`${lines.join("\n")}\n`));

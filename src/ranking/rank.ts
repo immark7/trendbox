@@ -1,12 +1,12 @@
 /** Turns posts into the replies of `hot` and `find`: how hot each is, in order. */
 
-import { stripVTControlCharacters } from "node:util";
 import type { Source } from "../core/config.ts";
+import { cleanLine, cutText } from "../core/text.ts";
 import { chooseTopics, TOPICS, type Topic, type TopicName } from "../core/topics.ts";
-import { findNormal, findPlaces, isThin } from "../heat.ts";
-import type { SavedPost } from "../history.ts";
+import type { SavedPost } from "../history/history.ts";
 import type { Post } from "../providers/provider.ts";
-import type { Failed } from "./read.ts";
+import type { Failed } from "../reading/read.ts";
+import { findNormal, findPlaces, isThin } from "./heat.ts";
 
 const DAY = 24 * 3600_000;
 const BEST = 0.1; // the share of its source that a hot post is in
@@ -14,7 +14,6 @@ const WELL = 1 / 3; // the share in which a post did well
 /** Sources that carry a story, from which it is widespread. */
 export const CARRY = 3;
 const DID_WELL = 2; // of them, where it also did well
-const WORDS = 40; // of the text; the rest rarely says more of what it is about
 /** Times the normal from which a post did better than its source always does. */
 export const HOT = 2;
 
@@ -79,8 +78,8 @@ export interface Ranking {
 export function ratePosts<T extends Post>(source: Source, posts: T[], normal: number | null): (T & RatedPost)[] {
   return posts.map((post) => ({
     ...post,
-    title: cleanTitle(post.title),
-    text: post.text === undefined ? undefined : cleanTitle(post.text).split(" ", WORDS).join(" "),
+    title: cleanLine(post.title),
+    text: post.text === undefined ? undefined : cutText(post.text),
     source: source.name,
     sourceUrl: source.url,
     normal,
@@ -160,11 +159,4 @@ export function byAge(a: Post, b: Post): number {
 /** Of the last `days`, or of an unknown age. */
 export function isRecent({ publishedAt }: Post, days: number): boolean {
   return !publishedAt || Date.now() - +publishedAt < days * DAY;
-}
-
-/** One plain line: a title is a stranger's text, and must not steer the terminal. */
-export function cleanTitle(title: string): string {
-  return stripVTControlCharacters(title)
-    .replace(/[\p{Cc}\p{Cf}\s]+/gu, " ")
-    .trim();
 }
