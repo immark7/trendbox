@@ -3,12 +3,12 @@
 
 import { remember } from "../core/cache.ts";
 import type { Source } from "../core/config.ts";
-import { Failure } from "../core/failure.ts";
+import { type Failed, Failure } from "../core/failure.ts";
 import { searchPosts } from "../providers/index.ts";
 import type { Found as FoundPost, Post } from "../providers/provider.ts";
 import { findNormal } from "../ranking/heat.ts";
 import { byAge, chooseRecent, HOT, isRecent, type RatedPost, ratePosts } from "../ranking/rank.ts";
-import { type Failed, readSources } from "../reading/read.ts";
+import { readSources } from "../reading/read.ts";
 import { restoreTitles } from "../reading/titles.ts";
 
 const SEEN = 1000; // with fewer views, many times the normal of a tiny channel is still nobody

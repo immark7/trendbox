@@ -2,21 +2,13 @@
 
 import { remember } from "../core/cache.ts";
 import type { Source } from "../core/config.ts";
-import { Failure } from "../core/failure.ts";
+import { type Failed, Failure } from "../core/failure.ts";
 import { findProvider } from "../providers/index.ts";
 import type { Post } from "../providers/provider.ts";
 
-export interface Read {
+interface Read {
   source: Source;
   posts: Post[];
-}
-
-export interface Failed {
-  /** The name of the source. */
-  source: string;
-  url: string;
-  message: string;
-  hint?: string;
 }
 
 /** Reads every source. One that fails does not stop the others, unless all do. */

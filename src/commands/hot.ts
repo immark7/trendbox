@@ -1,25 +1,12 @@
-/** `hot`: the best posts of each source, by its own measure, among those just read and those saved before. */
+/** `hot`: the best posts of each source, by its own measure, and the stories that many of them carry. */
 
 import { readConfig, type Source, toSource } from "../core/config.ts";
-import { Failure } from "../core/failure.ts";
-import { dropSeen } from "../core/seen.ts";
+import { type Failed, Failure } from "../core/failure.ts";
 import type { Topic, TopicName } from "../core/topics.ts";
-import { recallPosts, type Saved, savePosts, toDay } from "../history/history.ts";
-import { takeScans } from "../history/scan-files.ts";
-import {
-  byAge,
-  CARRY,
-  chooseRecent,
-  isAbout,
-  type RankedPost,
-  type Ranking,
-  type Reach,
-  rankSource,
-  rankStories,
-} from "../ranking/rank.ts";
+import { pullScans, recallPosts, type Saved, toDay, toSaved } from "../history.ts";
+import { isAbout, type RankedPost, type Ranking, type Reach, rankPosts, rankStories } from "../ranking/rank.ts";
 import { findStories } from "../ranking/story.ts";
-import { type Failed, readSources } from "../reading/read.ts";
-import { readTexts } from "../reading/texts.ts";
+import { readSources } from "../reading/read.ts";
 import { restoreTitles } from "../reading/titles.ts";
 
 export interface HotOptions {
@@ -27,75 +14,44 @@ export interface HotOptions {
   /** Only what is about one of these. */
   topic: TopicName[];
   days: number;
-  /** Only posts that no earlier run with it gave. */
-  new?: boolean;
-  /** Answer from the scans before, and read no source. */
-  saved?: boolean;
 }
 
 const DAY = 24 * 3600_000;
 
-/** Reads `links`, or the sources of the config when there are none. */
-export async function findHot(
-  links: string[],
-  { tag: tags, topic: topics, days, new: onlyNew, saved: onlySaved }: HotOptions,
-): Promise<Ranking> {
+/** Reads `links` now. Without any, it answers from the scans of the sources in the config. */
+export async function findHot(links: string[], { tag: tags, topic: topics, days }: HotOptions): Promise<Ranking> {
   if (links.length && (tags.length || topics.length))
     throw new Failure("usage", "a link has no tags or topics", "give links, or these for the sources of the config");
-  const sources = links.length ? [...new Set(links)].map(toSource) : chooseSources(tags);
-  const missed = links.length ? undefined : await takeScans();
-  const failed = onlySaved ? [] : await scan(sources, days);
-  if (missed) failed.push({ source: "scans of another machine", url: "", message: missed, hint: "see the git folder" });
-  const saved = recallPosts(sources, days);
-  if (onlySaved) failed.push(...findUnsaved(sources, saved));
-  const ranked = rankSaved(saved, days);
+  const { saved, failed } = links.length ? await readLinks(links, days) : await recallSources(tags, days);
+  const { hot, thin, unranked, posts } = rankPosts(saved, days);
   const choose = <T extends { topics?: Topic[] }>(all: T[]) =>
     topics.length ? all.filter((one) => isAbout(one, topics)) : all;
-  const give = (posts: RankedPost[]) => restoreTitles(choose(onlyNew ? dropSeen(posts) : posts));
-  const stories = choose(rankStories(findStories(ranked.posts))); // chosen last, so a story has the same posts for any topic
-  if (topics.length) failed.push(...findUnknown([...ranked.hot, ...ranked.unranked]));
   return {
-    // one that goes on is given again as long as it has a new post
-    stories: onlyNew ? stories.filter(({ posts }) => dropSeen(posts).length) : stories,
-    hot: await give(ranked.hot),
-    thin: await give(ranked.thin),
-    unranked: await give(ranked.unranked),
+    stories: choose(rankStories(findStories(posts))), // chosen last, so a story has the same posts for any topic
+    hot: await restoreTitles(choose(hot)),
+    thin: await restoreTitles(choose(thin)),
+    unranked: await restoreTitles(choose(unranked)),
     partial: findPartial(saved, days),
-    failed,
+    failed: topics.length ? [...failed, ...findUnknown([...hot, ...unranked])] : failed,
   };
 }
 
-/** Reads the sources and saves what they list, and what is said in their hot posts. */
-export async function scan(sources: Source[], days: number): Promise<Failed[]> {
-  const { read, failed } = await readSources(sources);
-  savePosts(read);
-  if (sources.length < CARRY) return failed; // the text is for stories, and these can have none
-  const { hot } = rankSaved(recallPosts(sources, days), days);
-  return [...failed, ...(await readTexts(hot))];
+async function readLinks(links: string[], days: number): Promise<{ saved: Saved[]; failed: Failed[] }> {
+  const { read, failed } = await readSources([...new Set(links)].map(toSource));
+  const day = toDay(Date.now());
+  return { saved: read.map(({ source, posts }) => toSaved(source, [{ day, posts }], days)), failed };
 }
 
-/** The posts of the last `days` in the parts of the reply, each in its order. */
-function rankSaved(saved: Saved[], days: number) {
-  const ranked = saved.map(({ source, posts }) => rankSource(source, posts));
-  const gather = (part: "hot" | "thin" | "unranked" | "posts") =>
-    chooseRecent(
-      ranked.flatMap((source) => source[part]),
-      days,
-    );
-  return {
-    hot: gather("hot").sort((a, b) => a.place! / a.of - b.place! / b.of || b.heat! - a.heat!),
-    thin: gather("thin").sort((a, b) => b.count! - a.count!),
-    unranked: gather("unranked").sort(byAge),
-    posts: gather("posts"),
-  };
-}
-
-function findUnsaved(sources: Source[], saved: Saved[]): Failed[] {
-  const message = "nothing is saved from these days";
-  const hint = "run it without --saved";
-  if (!saved.length) throw new Failure("source", message, hint);
+async function recallSources(tags: string[], days: number): Promise<{ saved: Saved[]; failed: Failed[] }> {
+  const sources = chooseSources(tags);
+  const missed = await pullScans();
+  const saved = recallPosts(sources, days);
+  const message = "no scan has it in these days";
+  const hint = "run: trendbox scan";
+  if (!saved.length) throw new Failure("source", missed[0]?.message ?? message, missed[0]?.hint ?? hint);
   const known = new Set(saved.map(({ source }) => source));
-  return sources.filter((source) => !known.has(source)).map(({ name, url }) => ({ source: name, url, message, hint }));
+  const unread = sources.filter((source) => !known.has(source));
+  return { saved, failed: [...missed, ...unread.map(({ name, url }) => ({ source: name, url, message, hint }))] };
 }
 
 /** Tells of the posts that `--topic` cannot find. */

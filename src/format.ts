@@ -3,8 +3,8 @@
 import type { ConfigReport } from "./commands/config.ts";
 import type { Found, Topic } from "./commands/find.ts";
 import type { Scanned } from "./commands/scan.ts";
+import type { Failed } from "./core/failure.ts";
 import type { RankedPost, Ranking, RatedPost, Reach, Story } from "./ranking/rank.ts";
-import type { Failed } from "./reading/read.ts";
 
 const TITLE = 70;
 const ROWS = 20;
@@ -15,12 +15,10 @@ const FEW = 5; // channels; with fewer, how a topic does cannot be told
 
 export function formatFound(found: Found): string {
   const { topic, hot, unranked, failed } = found;
-  const rest = "more with --json";
   return joinParts([
     formatTopic(topic),
-    formatPart("HOT, by times the normal of its own channel", hot, rest) ||
-      "No video about it stands out. Try more --days.",
-    formatPart("NEW, from channels with too few counts to rank", unranked, rest),
+    formatPart("HOT, by times the normal of its own channel", hot) || "No video about it stands out. Try more --days.",
+    formatPart("NEW, from channels with too few counts to rank", unranked),
     failed.map(formatFailed).join("\n"),
   ]);
 }
@@ -29,26 +27,18 @@ export function formatScan({ file, posts, failed }: Scanned): string {
   return joinParts([`${posts} posts in ${file}`, failed.map(formatFailed).join("\n")]);
 }
 
-/** What the table has room for. A post in one of its stories is not also in `hot`. */
-export function chooseShown({ stories, hot, unranked }: Ranking): Pick<Ranking, "stories" | "hot" | "unranked"> {
+/** A post in one of the stories shown is not also in `hot`. */
+export function formatRanking({ stories, hot, thin, unranked, partial, failed }: Ranking): string {
   const shown = stories.slice(0, ROWS);
   const told = new Set(shown.flatMap(({ posts }) => posts.map(({ url }) => url)));
-  return { stories: shown, hot: hot.filter(({ url }) => !told.has(url)), unranked };
-}
-
-/** With `onlyNew`, what there is no room for comes next time. */
-export function formatRanking(ranking: Ranking, onlyNew = false): string {
-  const { thin, partial, failed } = ranking;
-  const { stories, hot, unranked } = chooseShown(ranking);
-  const rest = onlyNew ? "more next time, or now with --json" : "more with --json";
-  const left = ranking.stories.length - stories.length;
+  const alone = hot.filter(({ url }) => !told.has(url));
   const posts = [
-    formatStories(stories, left ? `${left} ${rest}` : ""),
-    formatPart("HOT, the best tenth of each source", hot, rest),
+    formatStories(shown, stories.length - shown.length),
+    formatPart("HOT, the best tenth of each source", alone),
     thin.length ? `Left out: ${thin.length} with many views and almost no reactions; --json has them` : "",
-    formatPart("NEW, from sources with too few counts to rank", unranked, rest),
+    formatPart("NEW, from sources with too few counts to rank", unranked),
   ];
-  const nothing = `Nothing ${onlyNew ? "new " : ""}stands out right now. Try more --days.`;
+  const nothing = "Nothing stands out right now. Try more --days.";
   return joinParts([joinParts(posts) || nothing, formatReach(partial), failed.map(formatFailed).join("\n")]);
 }
 
@@ -79,16 +69,18 @@ function formatTopic({ channels, hit, expected, pulls }: Topic): string {
   return `TOPIC  ${verdict}: ${hit} of ${channels} channels reached twice their normal with it${others}`;
 }
 
-function formatPart(heading: string, posts: (RatedPost | RankedPost)[], rest: string): string {
+function formatPart(heading: string, posts: (RatedPost | RankedPost)[]): string {
   if (!posts.length) return "";
   const shown = shorten(posts);
-  const left = posts.length - shown.length;
-  const more = left ? `\n\n${" ".repeat(34)}${left} ${rest}` : "";
-  return `${heading}\n\n${shown.map(formatPost).join("\n")}${more}`;
+  return `${heading}\n\n${shown.map(formatPost).join("\n")}${formatLeft(posts.length - shown.length)}`;
+}
+
+function formatLeft(left: number): string {
+  return left ? `\n\n${" ".repeat(34)}${left} more with --json` : "";
 }
 
 /** The posts of one part that the table has room for. */
-export function shorten<T extends RatedPost>(posts: T[]): T[] {
+function shorten<T extends RatedPost>(posts: T[]): T[] {
   const bySource = Map.groupBy(posts, ({ source }) => source);
   const most = bySource.size > 1 ? PER_SOURCE : ROWS;
   return posts.filter((post) => bySource.get(post.source)!.indexOf(post) < most).slice(0, ROWS);
@@ -116,7 +108,7 @@ function formatAge(date: Date | null): string {
   return hours < 48 ? `${hours}h` : `${Math.round(hours / 24)}d`;
 }
 
-function formatStories(stories: Story[], more: string): string {
+function formatStories(stories: Story[], left: number): string {
   if (!stories.length) return "";
   const rows = stories.map(({ title, sources, wellIn, topics, posts: [best, ...others] }) =>
     [
@@ -125,7 +117,7 @@ function formatStories(stories: Story[], more: string): string {
     ].join("\n"),
   );
   const heading = "STORIES, by how many of the sources that carry them they did well in";
-  return `${heading}\n\n${rows.join("\n")}${more && `\n\n${" ".repeat(34)}${more}`}`;
+  return `${heading}\n\n${rows.join("\n")}${formatLeft(left)}`;
 }
 
 function formatReach(partial: Reach[]): string {

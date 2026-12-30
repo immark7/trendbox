@@ -1,12 +1,15 @@
-/** `scan`: reads every source of the config for other machines, which take the file it writes. */
+/** `scan`: reads every source of the config and saves the day, for `hot` on this machine or any other. */
 
 import { readConfig } from "../core/config.ts";
-import { takeScans, writeScan } from "../history/scan-files.ts";
-import type { Failed } from "../reading/read.ts";
-import { scan } from "./hot.ts";
+import type { Failed } from "../core/failure.ts";
+import { pullScans, recallPosts, savePosts, saveTexts } from "../history.ts";
+import { rankPosts } from "../ranking/rank.ts";
+import { readSources } from "../reading/read.ts";
+import { readTexts } from "../reading/texts.ts";
 
 export interface Scanned {
   file: string;
+  /** How many were read now. */
   posts: number;
   failed: Failed[];
 }
@@ -14,7 +17,11 @@ export interface Scanned {
 const DAYS = 7; // whose hot posts are asked what is said in them
 
 export async function scanAll(): Promise<Scanned> {
-  await takeScans(); // what is known already is not asked for again
-  const failed = await scan(readConfig().sources, DAYS);
-  return { ...writeScan(), failed };
+  const { sources } = readConfig();
+  const missed = await pullScans(); // what is known already is not asked for again
+  const { read, failed } = await readSources(sources);
+  const file = savePosts(read);
+  const { texts, failed: unread } = await readTexts(rankPosts(recallPosts(sources, DAYS), DAYS).hot);
+  saveTexts(texts);
+  return { file, posts: read.flatMap(({ posts }) => posts).length, failed: [...missed, ...failed, ...unread] };
 }

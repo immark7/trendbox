@@ -27,7 +27,7 @@ const Source = z
   .transform(({ name, ...source }) => ({ name: name ?? shorten(source.url), ...source }));
 const Sources = z.array(Source).min(1, "there are no sources").superRefine(refuseRepeats);
 const Config = z.strictObject({
-  /** The git folder with the scans of another machine, from the folder of this file. */
+  /** The folder of the scans, one in git, from the folder of this file; without it they stay on this machine. */
   scans: z.string().min(1).optional(),
   sources: Sources,
 });
@@ -38,7 +38,7 @@ export interface Config {
   file: string;
   /** Whether `file` is the person's own. */
   own: boolean;
-  /** The folder with the scans of another machine. */
+  /** The git folder with the scans, which other machines share. */
   scans?: string;
   sources: Source[];
 }
