@@ -6,15 +6,18 @@ most that go up, and on any circle.
 | Path | Owns |
 | --- | --- |
 | `src/cli.ts`, `src/format.ts` | Arguments, exit codes, JSON; the text for people, the only place that shortens a reply |
-| `src/commands/` | One file a command: `hot.ts`, `find.ts`, `scan.ts`, `config.ts`; `read.ts` reads many sources at once, `texts.ts` what is said in hot posts, `rank.ts` puts posts and stories in order. Knows no site |
-| `src/heat.ts`, `src/story.ts` | How hot a post is; which posts are one story. They only calculate: no network, no files |
-| `src/history.ts` | What every scan has read, in SQLite. `hot` answers from it alone; a scan only adds to it |
-| `src/scans.ts` | The files by which one machine scans for others, in a git folder. Only it runs git, and it only pulls |
+| `src/commands/` | One file a command: `hot.ts`, `find.ts`, `scan.ts`, `config.ts` |
+| `src/ranking/` | `heat.ts` how hot a post is, `story.ts` which posts are one story, `rank.ts` both put in order. It only calculates |
+| `src/reading/` | `read.ts` many sources at once, `texts.ts` what is said in hot posts, `titles.ts` titles as written. Knows no site |
+| `src/history/` | `history.ts` all that was ever read, in SQLite; `hot` answers from it alone. `scan-files.ts` the files by which one machine scans for others; only it runs git, and it only pulls |
 | `src/providers/` | One file a site. `provider.ts` is the interface, `index.ts` the list. A provider never imports another; what they share is in `utils/` |
-| `src/core/` | The config, the list of topics, the hour's cache, what `--new` has given, HTTP, yt-dlp, failures |
-| `topics/` | Tells the topics of the posts in a scan file, with a model. A package of its own, which only the scanning machine installs |
+| `src/core/` | The config, the list of topics, cleaning of text, the hour's cache, what `--new` has given, HTTP, yt-dlp, failures |
+| `topic-labeler/` | Writes the topics into a scan file, with a model. A package of its own, which only the scanning machine installs |
+| `scripts/` | What `pnpm try` runs |
 | `config.default.yaml` | The default sources. Every link in it must read |
 | `skills/trendbox/` | How an agent uses it |
+
+The branch `data` has no code: the owner's `config.yaml`, and one file a day in `scans/`. It is public, as all of this repository.
 
 - **A site is a provider.** What is particular to one site is in its file and nowhere else.
 - **A site that can be searched** gives `search`, and `find` uses it with no other change.
@@ -23,7 +26,8 @@ most that go up, and on any circle.
   a story by the number of sources it did well in.
   Few reactions set a post apart; they never change its place. How a topic does is the same signal, counted over channels.
 - **trendbox knows topics, not the model.** It reads the field `topics` of a scan file and works without it. The model, its names and its
-  library stay in `topics/`. A post alone is often mistaken, so a story takes the mean of its posts.
+  library stay in `topic-labeler/`. A post alone is often mistaken, so a story takes the mean of its posts.
+- **A scan file has the start of a text only**, the 40 words that are used, for it is public and the text is not ours.
 - **The 17 topics are a contract**: they are in every saved scan and never change their name or meaning.
 - **Check at the edge, once.** `commander` checks arguments, `zod` the config and what a site answers.
 - **The config grows by optional fields**, of a source or beside `sources`. A field that exists keeps its name and meaning, and
@@ -36,5 +40,5 @@ most that go up, and on any circle.
 - Replies and options are a contract: a change is told in the release.
 
 Verify: `pnpm format && pnpm check && pnpm try`, then `pnpm build`, `trendbox config` and
-`TRENDBOX_HOME=$(mktemp -d) trendbox hot`, which reads the default sources. After a change in `topics/`: `pnpm --dir topics install`,
-then `node topics/label.ts` on a copy of a scan file.
+`TRENDBOX_HOME=$(mktemp -d) trendbox hot`, which reads the default sources. After a change in
+`topic-labeler/`: `pnpm --dir topic-labeler install`, then `node topic-labeler/label.ts` on a copy of a scan file.
