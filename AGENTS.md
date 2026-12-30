@@ -11,7 +11,8 @@ most that go up, and on any circle.
 | `src/history.ts` | What every scan has read, in SQLite. `hot` answers from it alone; a scan only adds to it |
 | `src/scans.ts` | The files by which one machine scans for others, in a git folder. Only it runs git, and it only pulls |
 | `src/providers/` | One file a site. `provider.ts` is the interface, `index.ts` the list. A provider never imports another; what they share is in `utils/` |
-| `src/core/` | The config, the hour's cache, what `--new` has given, HTTP, yt-dlp, failures |
+| `src/core/` | The config, the list of topics, the hour's cache, what `--new` has given, HTTP, yt-dlp, failures |
+| `topics/` | Tells the topics of the posts in a scan file, with a model. A package of its own, which only the scanning machine installs |
 | `config.default.yaml` | The default sources. Every link in it must read |
 | `skills/trendbox/` | How an agent uses it |
 
@@ -21,6 +22,9 @@ most that go up, and on any circle.
 - **One signal, explained in a sentence.** No blended score: `hot` goes by place in the own source, `find` by times the normal,
   a story by the number of sources it did well in.
   Few reactions set a post apart; they never change its place. How a topic does is the same signal, counted over channels.
+- **trendbox knows topics, not the model.** It reads the field `topics` of a scan file and works without it. The model, its names and its
+  library stay in `topics/`. A post alone is often mistaken, so a story takes the mean of its posts.
+- **The 17 topics are a contract**: they are in every saved scan and never change their name or meaning.
 - **Check at the edge, once.** `commander` checks arguments, `zod` the config and what a site answers.
 - **The config grows by optional fields**, of a source or beside `sources`. A field that exists keeps its name and meaning, and
   so do those of the JSON. A key belongs in an environment variable, never in the config.
@@ -32,4 +36,5 @@ most that go up, and on any circle.
 - Replies and options are a contract: a change is told in the release.
 
 Verify: `pnpm format && pnpm check && pnpm try`, then `pnpm build`, `trendbox config` and
-`TRENDBOX_HOME=$(mktemp -d) trendbox hot`, which reads the default sources.
+`TRENDBOX_HOME=$(mktemp -d) trendbox hot`, which reads the default sources. After a change in `topics/`: `pnpm --dir topics install`,
+then `node topics/label.ts` on a copy of a scan file.
