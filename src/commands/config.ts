@@ -1,14 +1,13 @@
 /** `config`: which sources there are, by which tags, and in which file. */
 
-import { type Config, createConfig, readConfig } from "../data/config.ts";
+import { type Config, readConfig } from "../data/config.ts";
 
 export interface ConfigReport extends Config {
   /** How many sources have each tag, the most used first. */
   tags: Record<string, number>;
 }
 
-export function showConfig({ init }: { init?: boolean }): ConfigReport {
-  if (init) createConfig();
+export function showConfig(): ConfigReport {
   const config = readConfig();
   const byTag = Map.groupBy(
     config.sources.flatMap(({ tags }) => tags),

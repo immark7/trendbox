@@ -6,14 +6,13 @@ import type { Scanned } from "./commands/scan.ts";
 import { toSource } from "./data/config.ts";
 import type { Topic, TopicName } from "./data/topics.ts";
 import { findProvider } from "./providers/index.ts";
-import type { RankedPost, Ranking, RatedPost, Reach, Story } from "./ranking/rank.ts";
+import { BEST, type RankedPost, type Ranking, type RatedPost, type Reach, type Story } from "./ranking/rank.ts";
 import type { Failed } from "./utils/failure.ts";
 
 const TITLE = 60;
 const SOURCE = 25;
 const WIDTHS = [TITLE, 11, 13, SOURCE, 3]; // of the columns
 const VERY_HOT = 0.02; // the share of its source that a very hot post is in; the first one always is
-const HOT = 0.1;
 const TOP = 5; // stories
 const PER_TOPIC = 5;
 const ROWS = 20; // of the only part, or of a topic that was asked for
@@ -75,7 +74,7 @@ function joinParts(parts: string[]): string {
   return parts.filter(Boolean).join("\n\n");
 }
 
-export function formatConfig({ file, own, sources, tags }: ConfigReport): string {
+export function formatConfig({ file, sources, tags }: ConfigReport): string {
   const name = Math.max(...sources.map((source) => source.name.length)) + 2;
   const tagged = Math.max(...sources.map((source) => source.tags.join(", ").length)) + 2;
   return [
@@ -87,7 +86,6 @@ export function formatConfig({ file, own, sources, tags }: ConfigReport): string
         .join(", ") || "none"
     }`,
     `file  ${file}`,
-    ...(own ? [] : ["      this is the default; `trendbox config --init` gives you your own to edit"]),
   ].join("\n");
 }
 
@@ -141,7 +139,7 @@ function tellHeat(post: RankedPost | RatedPost): string {
   const { place, of } = post;
   if (!place) return "?";
   if (place === 1 || place <= of * VERY_HOT) return "very hot";
-  return place <= of * HOT ? "hot" : "warm";
+  return place <= of * BEST ? "hot" : "warm";
 }
 
 /** In a terminal the title is the link; a program gets the link at the end. */

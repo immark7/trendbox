@@ -62,7 +62,7 @@ async function runYtDlp<T>(args: string[], read: (out: string, folder: string) =
   const program = await ytDlpPath();
   const folder = mkdtempSync(join(dataDir("bin"), ".run-")); // the binary unpacks itself here
   try {
-    const env = { ...process.env, TMPDIR: folder, TEMP: folder, TMP: folder };
+    const env = { ...process.env, TMPDIR: folder };
     // the person's own yt-dlp settings could change what is printed
     const always = ["--ignore-config", "--paths", folder];
     const { code, out, err } = await run(program, [...always, ...args], env, PATIENCE);

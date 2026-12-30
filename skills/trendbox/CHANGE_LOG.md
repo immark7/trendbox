@@ -4,6 +4,10 @@ History of this skill, newest first. `SKILL.md` describes only the current behav
 
 Last reviewed: 2026-12-30
 
+## v2.1.2 — 2026-12-30
+- Changed: a git clone as the config's folder, not `scans`, tells that GitHub scans. Removed: `own` and `config --init`, because
+  the CLI no longer has them.
+
 ## v2.1.1 — 2026-12-30
 - Changed: SOURCE names TikTok or YouTube before the source, as the table now does.
 - Removed: text said twice, on `place`, `partial`, `gained` and when not to scan. Each stands once; no rule is gone.

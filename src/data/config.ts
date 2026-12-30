@@ -1,8 +1,8 @@
-/** The sources trendbox reads. They are in one YAML file: the person's own, or else the one that comes with trendbox. The two
- *  are never mixed, so one file always tells everything that is read. */
+/** The sources trendbox reads. They are in one YAML file: the one in `~/.config/trendbox`, or else the one of this repository.
+ *  The two are never mixed, so one file always tells everything that is read. */
 
-import { constants, copyFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { LineCounter, parseDocument } from "yaml";
 import { z } from "zod";
@@ -10,7 +10,7 @@ import { Failure } from "../utils/failure.ts";
 import { ownConfigFile } from "../utils/storage.ts";
 import { TopicName } from "./topics.ts";
 
-const DEFAULT = fileURLToPath(new URL("../../config.default.yaml", import.meta.url));
+const SHIPPED = fileURLToPath(new URL("../../config.yaml", import.meta.url));
 
 const Url = z.url({ protocol: /^https?$/, error: "not a link; one starts with https://" });
 const Tag = z.string().regex(/^[\p{L}\p{N}_-]+$/u, "a tag is one word: letters, digits, '_' and '-'");
@@ -26,40 +26,28 @@ const Source = z
   })
   .transform(({ name, ...source }) => ({ name: name ?? shorten(source.url), ...source }));
 const Sources = z.array(Source).min(1, "there are no sources").superRefine(refuseRepeats);
-const Config = z.strictObject({
-  /** The folder of the scans, one in git, from the folder of this file; without it they stay on this machine. */
-  scans: z.string().min(1).optional(),
-  sources: Sources,
-});
+const Config = z.strictObject({ sources: Sources });
 
 export type Source = z.infer<typeof Source>;
 
 export interface Config {
   file: string;
-  /** Whether `file` is the person's own. */
-  own: boolean;
-  /** The git folder with the scans, which other machines share. */
-  scans?: string;
   sources: Source[];
 }
 
 export function readConfig(): Config {
-  const own = existsSync(ownConfigFile());
-  const file = own ? ownConfigFile() : DEFAULT;
-  const { scans, sources } = parse(readFileSync(file, "utf8"), file);
-  return { file, own, scans: scans && resolve(dirname(file), scans), sources };
+  const file = findFile();
+  return { file, sources: parse(readFileSync(file, "utf8"), file).sources };
 }
 
-/** Gives the person a file of their own: a copy of the default, to edit. */
-export function createConfig(): void {
-  const file = ownConfigFile();
-  mkdirSync(dirname(file), { recursive: true });
-  try {
-    copyFileSync(DEFAULT, file, constants.COPYFILE_EXCL);
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
-    throw new Failure("usage", `you have a config already: ${file}`, "edit that file");
-  }
+/** The folder of the config: the scans are in it too, and it can be a git clone that another machine adds scans to. */
+export function configFolder(): string {
+  return dirname(findFile());
+}
+
+function findFile(): string {
+  const own = ownConfigFile();
+  return existsSync(own) ? own : SHIPPED;
 }
 
 /** A source for a link that is in no config. */

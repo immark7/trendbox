@@ -6,10 +6,10 @@ import { join } from "node:path";
 import { z } from "zod";
 import type { Failed } from "../utils/failure.ts";
 import { run } from "../utils/process.ts";
-import { dataDir, writeWhole } from "../utils/storage.ts";
+import { writeWhole } from "../utils/storage.ts";
 import { cutText } from "../utils/text.ts";
 import { DAY, toDay } from "../utils/time.ts";
-import { readConfig, type Source } from "./config.ts";
+import { configFolder, type Source } from "./config.ts";
 import type { Post } from "./post.ts";
 import { Topic } from "./topics.ts";
 
@@ -57,17 +57,17 @@ export interface Listed {
   posts: Omit<SavedPost, "gained">[];
 }
 
-/** Fetches the scans of another machine, when the config names their git folder. */
+/** Fetches the scans of another machine, when the folder of the config is a git clone. */
 export async function pullScans(): Promise<Failed[]> {
-  const { scans } = readConfig();
-  if (!scans) return [];
+  const folder = configFolder();
+  if (!existsSync(join(folder, ".git"))) return [];
   const env = { ...process.env, GIT_TERMINAL_PROMPT: "0" };
   // not `pull`: two at the same time mix up what they fetched
   for (const command of [["fetch"], ["merge", "--ff-only", "@{upstream}"]]) {
-    const { code, err } = await run("git", ["-C", scans, ...command, "--quiet"], env, PATIENCE);
+    const { code, err } = await run("git", ["-C", folder, ...command, "--quiet"], env, PATIENCE);
     if (code === 0) continue;
     const message = err.trim().split("\n")[0] || "git took too long";
-    return [{ source: "scans of another machine", url: "", message, hint: "see the git folder" }];
+    return [{ source: "scans of another machine", url: "", message, hint: `see the git clone ${folder}` }];
   }
   return [];
 }
@@ -168,10 +168,9 @@ function fileOf(day: string): string {
 }
 
 function scansFolder(): string {
-  const { scans } = readConfig();
-  if (!scans) return dataDir("scans");
-  mkdirSync(scans, { recursive: true });
-  return scans;
+  const folder = join(configFolder(), "data");
+  mkdirSync(folder, { recursive: true });
+  return folder;
 }
 
 /** Two feeds of one site can list the same post. */

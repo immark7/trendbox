@@ -13,11 +13,10 @@ fails on any circle, and when `providers/`, `data/` or `utils/` reaches further 
 | `src/data/` | What trendbox knows and keeps: `config.ts` the sources, `topics.ts` the 17 topics, `post.ts` a post, `history.ts` the scan files, a file a day. `hot` answers from them alone. Only `history.ts` runs git, and it only pulls |
 | `src/utils/` | Tools that know nothing of posts or trends: HTTP, programs, files, the hour's cache, text, time, failures |
 | `scripts/label-topics.ts` | Writes the topics into a scan file, with a model that it fetches into `model/`. Run by GitHub after a scan, never by trendbox |
-| `config.default.yaml` | The default sources. Every link in it must read |
+| `config.yaml`, `data/` | The sources, and a file for each day. [scan.yml](.github/workflows/scan.yml) alone writes `data/`: never edit a file there |
 | `skills/trendbox/` | How an agent uses it |
 
-`config.yaml` is what GitHub scans, the owner's sources; `config.default.yaml` is what a new user starts with. `data/` has one file a day, written by
-[scan.yml](.github/workflows/scan.yml) only: never edit one. All of it is public.
+A clone of this repository in `~/.config/trendbox` is used in place of this one, so that work on the code does not disturb it.
 
 - **A site is a provider.** What is particular to one site is in its file and nowhere else.
 - **A site that can be searched** gives `search`, and `find` uses it with no other change.
@@ -39,7 +38,9 @@ fails on any circle, and when `providers/`, `data/` or `utils/` reaches further 
 - **A title is a stranger's text.** It is cleaned before it is printed.
 - Replies and options are a contract: a change is told in the release.
 
-Verify: `pnpm format && pnpm check`, then `pnpm build`, `trendbox config` and
-`export TRENDBOX_HOME=$(mktemp -d); trendbox scan && trendbox hot`, which reads the default sources. After a change in a
-provider: `trendbox hot <link>` with a link of its site. After a change in
-`scripts/label-topics.ts`: run it on a copy of a scan file.
+Verify: `pnpm format && pnpm check`, then `pnpm build`, `trendbox config` and `trendbox hot`.
+
+- After a change in how a scan is made: `export XDG_CONFIG_HOME=$(mktemp -d)`, a small `trendbox/config.yaml` in it, then
+  `trendbox scan && trendbox hot`.
+- After a change in a provider: `trendbox hot <link>` with a link of its site.
+- After a change in `scripts/label-topics.ts`: run it on a copy of a scan file.
