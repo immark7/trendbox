@@ -29,3 +29,12 @@ export function describeError(error: unknown): string {
   const { message, cause } = error as Error;
   return cause instanceof Error ? `${message}: ${cause.message}` : message;
 }
+
+/** A source that could not be read, or could only in part; the others go on. */
+export interface Failed {
+  /** The name of the source. */
+  source: string;
+  url: string;
+  message: string;
+  hint?: string;
+}

@@ -13,9 +13,8 @@ import { findTopic } from "./commands/find.ts";
 import { findHot, type HotOptions } from "./commands/hot.ts";
 import { scanAll } from "./commands/scan.ts";
 import { Failure } from "./core/failure.ts";
-import { markSeen } from "./core/seen.ts";
 import { TopicName } from "./core/topics.ts";
-import { chooseShown, formatConfig, formatFound, formatRanking, formatScan, shorten } from "./format.ts";
+import { formatConfig, formatFound, formatRanking, formatScan } from "./format.ts";
 
 const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as {
   version: string;
@@ -31,23 +30,13 @@ const program = new Command("trendbox")
 
 program
   .command("hot")
-  .description("show the best recent posts of each of your sources, or of the links you give")
+  .description("show the best recent posts of each of your sources, from the last scans, or of links, read now")
   .argument("[link...]", "a TikTok or YouTube channel, Hacker News, Google Trends, or any feed")
   .option("--tag <tags>", "only sources that have all these tags, as in vn,news", toList, [])
   .option("--topic <topics>", "only what is about one of these, as in health,science", toTopics, [])
   .option("--days <n>", "only posts of the last n days", toCount, 7)
-  .option("--new", "only posts that no earlier run with --new showed")
-  .option("--saved", "answer at once from the scans before, and read no source")
   .option("--json", "print JSON")
-  .action(async (links: string[], options: HotOptions) => {
-    const ranking = await findHot(links, options);
-    print(ranking, () => formatRanking(ranking, options.new));
-    // what the table had no room for comes next time
-    const { stories, hot, unranked } = json ? ranking : chooseShown(ranking);
-    const told = stories.flatMap(({ posts }) => posts);
-    if (options.new && json) markSeen([...told, ...hot, ...ranking.thin, ...unranked]);
-    else if (options.new) markSeen([...told, ...shorten(hot), ...shorten(unranked)]);
-  });
+  .action(async (links: string[], options: HotOptions) => print(await findHot(links, options), formatRanking));
 
 program
   .command("find")
@@ -61,7 +50,7 @@ program
 
 program
   .command("scan")
-  .description("read all your sources and write the day as a file, for other machines to take in")
+  .description("read all your sources and save the day as a file, for `hot` to answer from")
   .option("--json", "print JSON")
   .action(async () => print(await scanAll(), formatScan));
 

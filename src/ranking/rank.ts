@@ -1,18 +1,17 @@
 /** Turns posts into the replies of `hot` and `find`: how hot each is, in order. */
 
 import type { Source } from "../core/config.ts";
+import type { Failed } from "../core/failure.ts";
 import { cleanLine, cutText } from "../core/text.ts";
 import { chooseTopics, TOPICS, type Topic, type TopicName } from "../core/topics.ts";
-import type { SavedPost } from "../history/history.ts";
+import type { Saved, SavedPost } from "../history.ts";
 import type { Post } from "../providers/provider.ts";
-import type { Failed } from "../reading/read.ts";
 import { findNormal, findPlaces, isThin } from "./heat.ts";
 
 const DAY = 24 * 3600_000;
 const BEST = 0.1; // the share of its source that a hot post is in
 const WELL = 1 / 3; // the share in which a post did well
-/** Sources that carry a story, from which it is widespread. */
-export const CARRY = 3;
+const CARRY = 3; // sources that carry a story, from which it is widespread
 const DID_WELL = 2; // of them, where it also did well
 /** Times the normal from which a post did better than its source always does. */
 export const HOT = 2;
@@ -87,13 +86,13 @@ export function ratePosts<T extends Post>(source: Source, posts: T[], normal: nu
   }));
 }
 
-interface RankedSource extends Pick<Ranking, "hot" | "thin" | "unranked"> {
+interface Ranked extends Pick<Ranking, "hot" | "thin" | "unranked"> {
   /** All but the thin ones. */
   posts: RankedPost[];
 }
 
 /** The posts of one source in the parts of the reply. Views without reactions do not count for what is normal there. */
-export function rankSource(source: Source, all: SavedPost[]): RankedSource {
+function rankSource(source: Source, all: SavedPost[]): Ranked {
   const posts = all.filter((post) => !isThin(post));
   const normal = findNormal(posts);
   const rank = (among: SavedPost[]): RankedPost[] => {
@@ -107,6 +106,22 @@ export function rankSource(source: Source, all: SavedPost[]): RankedSource {
     thin: rank(all).filter((post) => isBest(post) && isThin(post)),
     unranked: source.confirms ? [] : ranked.filter(({ heat }) => heat === null),
     posts: ranked,
+  };
+}
+
+/** The posts of the last `days` in the parts of the reply, each in its order. */
+export function rankPosts(saved: Saved[], days: number): Ranked {
+  const ranked = saved.map(({ source, posts }) => rankSource(source, posts));
+  const gather = (part: keyof Ranked) =>
+    chooseRecent(
+      ranked.flatMap((source) => source[part]),
+      days,
+    );
+  return {
+    hot: gather("hot").sort((a, b) => a.place! / a.of - b.place! / b.of || b.heat! - a.heat!),
+    thin: gather("thin").sort((a, b) => b.count! - a.count!),
+    unranked: gather("unranked").sort(byAge),
+    posts: gather("posts"),
   };
 }
 
