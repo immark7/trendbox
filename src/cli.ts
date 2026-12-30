@@ -36,7 +36,9 @@ program
   .option("--topic <topics>", "only what is about one of these, as in health,science", toTopics, [])
   .option("--days <n>", "only posts of the last n days", toCount, 7)
   .option("--json", "print JSON")
-  .action(async (links: string[], options: HotOptions) => print(await findHot(links, options), formatRanking));
+  .action(async (links: string[], options: HotOptions) =>
+    print(await findHot(links, options), (ranking) => formatRanking(ranking, options.topic)),
+  );
 
 program
   .command("find")

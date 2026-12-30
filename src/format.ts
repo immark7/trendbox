@@ -1,24 +1,41 @@
 /** The replies as text for a person. Only here is the reply shortened; the JSON has all of it. */
 
 import type { ConfigReport } from "./commands/config.ts";
-import type { Found, Topic } from "./commands/find.ts";
+import type { Found, Topic as Measured } from "./commands/find.ts";
 import type { Scanned } from "./commands/scan.ts";
 import type { Failed } from "./core/failure.ts";
+import type { Topic, TopicName } from "./core/topics.ts";
 import type { RankedPost, Ranking, RatedPost, Reach, Story } from "./ranking/rank.ts";
 
-const TITLE = 70;
-const ROWS = 20;
+const TITLE = 60;
+const SOURCE = 18;
+const WIDTHS = [TITLE, 11, 13, SOURCE, 3]; // of the columns
+const VERY_HOT = 0.02; // the share of its source that a very hot post is in; the first one always is
+const HOT = 0.1;
+const TOP = 5; // stories
+const PER_TOPIC = 5;
+const ROWS = 20; // of the only part, or of a topic that was asked for
 const PER_SOURCE = 3; // of several sources, so that one loud source does not fill the table
+const FEW = 5; // channels; with fewer, how a topic does cannot be told
+const OTHER = "other"; // posts whose topic is not known
 const compact = new Intl.NumberFormat("en", { notation: "compact" });
 
-const FEW = 5; // channels; with fewer, how a topic does cannot be told
+interface Row {
+  title: string;
+  heat: string;
+  count: string;
+  source: string;
+  age: string;
+  url: string;
+  topics: Topic[];
+}
 
 export function formatFound(found: Found): string {
   const { topic, hot, unranked, failed } = found;
+  const parts = [formatPart("HOT", shorten(hot).map(toRow)), formatPart("NEW", shorten(unranked).map(toRow))];
   return joinParts([
     formatTopic(topic),
-    formatPart("HOT, by times the normal of its own channel", hot) || "No video about it stands out. Try more --days.",
-    formatPart("NEW, from channels with too few counts to rank", unranked),
+    formatTable(parts) || "No video about it stands out. Try more --days.",
     failed.map(formatFailed).join("\n"),
   ]);
 }
@@ -27,19 +44,29 @@ export function formatScan({ file, posts, failed }: Scanned): string {
   return joinParts([`${posts} posts in ${file}`, failed.map(formatFailed).join("\n")]);
 }
 
-/** A post in one of the stories shown is not also in `hot`. */
-export function formatRanking({ stories, hot, thin, unranked, partial, failed }: Ranking): string {
-  const shown = stories.slice(0, ROWS);
-  const told = new Set(shown.flatMap(({ posts }) => posts.map(({ url }) => url)));
-  const alone = hot.filter(({ url }) => !told.has(url));
-  const posts = [
-    formatStories(shown, stories.length - shown.length),
-    formatPart("HOT, the best tenth of each source", alone),
-    thin.length ? `Left out: ${thin.length} with many views and almost no reactions; --json has them` : "",
-    formatPart("NEW, from sources with too few counts to rank", unranked),
-  ];
-  const nothing = "Nothing stands out right now. Try more --days.";
-  return joinParts([joinParts(posts) || nothing, formatReach(partial), failed.map(formatFailed).join("\n")]);
+/** The most widespread stories, then what is hot by topic. A post of a story is not told again. With `asked`, only those topics,
+ *  and more of each. */
+export function formatRanking({ stories, hot, thin, unranked, partial, failed }: Ranking, asked: TopicName[]): string {
+  const told = new Set(stories.flatMap(({ posts }) => posts.map(({ url }) => url)));
+  const rows = [...stories.slice(TOP), ...hot.filter(({ url }) => !told.has(url))].map(toRow);
+  const table = formatTable([formatPart("TOP", stories.slice(0, TOP).map(toRow)), ...formatTopics(rows, asked)]);
+  const uncounted = unranked.length ? `${unranked.length} new articles without counts: see --json` : "";
+  return joinParts([
+    table || formatTable([formatPart("NEW", shorten(unranked).map(toRow))]) || "Nothing stands out. Try more --days.",
+    table && uncounted,
+    thin.length ? `${thin.length} posts with many views and almost no reactions: see --json` : "",
+    formatReach(partial),
+    failed.map(formatFailed).join("\n"),
+  ]);
+}
+
+/** A part for each topic, in the order of their first rows. */
+function formatTopics(rows: Row[], asked: TopicName[]): string[] {
+  const name = ({ topics }: Row) => topics.find((topic) => !asked.length || asked.includes(topic.name))?.name ?? OTHER;
+  const byTopic = [...Map.groupBy(rows, name)].sort(([a], [b]) => Number(a === OTHER) - Number(b === OTHER));
+  const most = asked.length || byTopic.length === 1 ? ROWS : PER_TOPIC;
+  const heading = (topic: string) => (topic === OTHER && byTopic.length === 1 ? "hot" : topic);
+  return byTopic.map(([topic, rows]) => formatPart(heading(topic), rows.slice(0, most), rows.length - most));
 }
 
 function joinParts(parts: string[]): string {
@@ -62,21 +89,23 @@ export function formatConfig({ file, own, sources, tags }: ConfigReport): string
   ].join("\n");
 }
 
-function formatTopic({ channels, hit, expected, pulls }: Topic): string {
+function formatTopic({ channels, hit, expected, pulls }: Measured): string {
   if (channels < FEW) return "TOPIC  too few channels covered it to tell how it does";
   const verdict = pulls ? "pulls viewers" : "no clear pull";
   const others = expected === null ? "" : `; with any other video, about ${Math.round(expected)} would`;
   return `TOPIC  ${verdict}: ${hit} of ${channels} channels reached twice their normal with it${others}`;
 }
 
-function formatPart(heading: string, posts: (RatedPost | RankedPost)[]): string {
-  if (!posts.length) return "";
-  const shown = shorten(posts);
-  return `${heading}\n\n${shown.map(formatPost).join("\n")}${formatLeft(posts.length - shown.length)}`;
+/** The parts under one line of headings; empty when all parts are. */
+function formatTable(parts: string[]): string {
+  const rows = joinParts(parts);
+  const headings = ["TITLE", "HEAT", "COUNT", "SOURCE", "AGE"];
+  return rows && `${joinCells(process.stdout.isTTY ? headings : [...headings, "LINK"])}\n\n${rows}`;
 }
 
-function formatLeft(left: number): string {
-  return left ? `\n\n${" ".repeat(34)}${left} more with --json` : "";
+function formatPart(heading: string, rows: Row[], left = 0): string {
+  if (!rows.length) return "";
+  return [heading.toUpperCase(), ...rows.map(formatRow), ...(left > 0 ? [`and ${left} more`] : [])].join("\n");
 }
 
 /** The posts of one part that the table has room for. */
@@ -86,38 +115,58 @@ function shorten<T extends RatedPost>(posts: T[]): T[] {
   return posts.filter((post) => bySource.get(post.source)!.indexOf(post) < most).slice(0, ROWS);
 }
 
-function formatPost(post: RatedPost | RankedPost): string {
-  const { heat, normal, count, unit, publishedAt, title, source, url } = post;
-  const times = heat === null ? "" : `${heat}x`;
-  const rank = "of" in post ? (post.place ? `${post.place} of ${post.of}` : "") : times;
-  const counted = count === null ? "" : `${compact.format(count)} ${unit}`;
-  const usual = normal === null ? "" : `normal ${compact.format(normal)}`;
-  return [
-    `${rank.padStart(9)}  ${counted.padStart(15)}  ${formatAge(publishedAt).padStart(4)}  ${cut(title)}`,
-    `${usual.padStart(26)}        ${source}  ${url}`,
-  ].join("\n");
+/** A story is told by its best post, and by how many sources carry it too. */
+function toRow(one: Story | RankedPost | RatedPost): Row {
+  const post = "posts" in one ? one.posts[0]! : one;
+  const { count, unit, publishedAt, source, url } = post;
+  const others = "posts" in one ? ` +${one.sources - 1}` : "";
+  return {
+    title: one.title,
+    heat: tellHeat(post),
+    count: count === null ? "?" : `${compact.format(count)} ${unit}`,
+    source: cut(source, SOURCE - others.length) + others,
+    age: formatAge(publishedAt),
+    url,
+    topics: ("topics" in one && one.topics) || [],
+  };
 }
 
-function cut(title: string): string {
-  return title.length > TITLE ? `${title.slice(0, TITLE - 1)}…` : title;
+/** By the place in the own source. In a search the places are not known, only the times of what is usual. */
+function tellHeat(post: RankedPost | RatedPost): string {
+  if (!("of" in post)) return post.heat === null ? "?" : `${Math.round(post.heat)}x usual`;
+  const { place, of } = post;
+  if (!place) return "?";
+  if (place === 1 || place <= of * VERY_HOT) return "very hot";
+  return place <= of * HOT ? "hot" : "warm";
+}
+
+/** In a terminal the title is the link; a program gets the link at the end. */
+function formatRow({ title, heat, count, source, age, url }: Row): string {
+  const name = cut(cleanTitle(title), TITLE);
+  const row = joinCells([name, heat, count, source, age]);
+  return process.stdout.isTTY
+    ? `\u001b]8;;${url}\u0007${name}\u001b]8;;\u0007${row.slice(name.length)}`
+    : `${row}  ${url}`;
+}
+
+function joinCells(cells: string[]): string {
+  return cells.map((cell, i) => cell.padEnd(WIDTHS[i] ?? 0)).join("  ");
+}
+
+/** Without emojis, which are wider than a letter, and without the hashtags at the end; as it is when nothing else is there. */
+function cleanTitle(title: string): string {
+  const letters = title.normalize().replace(/\p{Extended_Pictographic}|\p{Emoji_Modifier}|\u200d|\ufe0f/gu, "");
+  return letters.replace(/(\s*#[\p{L}\p{N}_]+)+\s*$/u, "").trim() || title;
+}
+
+function cut(text: string, most: number): string {
+  return text.length > most ? `${text.slice(0, most - 1)}…` : text;
 }
 
 function formatAge(date: Date | null): string {
   if (!date) return "?";
   const hours = Math.max(0, Math.round((Date.now() - +date) / 3600_000));
-  return hours < 48 ? `${hours}h` : `${Math.round(hours / 24)}d`;
-}
-
-function formatStories(stories: Story[], left: number): string {
-  if (!stories.length) return "";
-  const rows = stories.map(({ title, sources, wellIn, topics, posts: [best, ...others] }) =>
-    [
-      `${`${wellIn} of ${sources}`.padStart(9)}  best ${best!.place} of ${best!.of}`.padEnd(34) + cut(title),
-      `${`  ${topics.map(({ name }) => name).join(", ")}`.padEnd(34)}${best!.source}  ${best!.url}  and ${others.length} more`,
-    ].join("\n"),
-  );
-  const heading = "STORIES, by how many of the sources that carry them they did well in";
-  return `${heading}\n\n${rows.join("\n")}${formatLeft(left)}`;
+  return hours < 24 ? `${hours}h` : `${Math.round(hours / 24)}d`;
 }
 
 function formatReach(partial: Reach[]): string {
