@@ -3,6 +3,7 @@
 import type { ConfigReport } from "./commands/config.ts";
 import type { Found, Topic as Measured } from "./commands/find.ts";
 import type { Scanned } from "./commands/scan.ts";
+import { toSource } from "./data/config.ts";
 import type { Topic, TopicName } from "./data/topics.ts";
 import { findProvider } from "./providers/index.ts";
 import type { RankedPost, Ranking, RatedPost, Reach, Story } from "./ranking/rank.ts";
@@ -121,7 +122,7 @@ function toRow(one: Story | RankedPost | RatedPost): Row {
   const post = "posts" in one ? one.posts[0]! : one;
   const { count, unit, publishedAt, source, sourceUrl, url } = post;
   const { name } = findProvider(sourceUrl);
-  const told = !name || source.includes(name) || sourceUrl.includes(source); // a source without a name is called by its link
+  const told = !name || source.includes(name) || source === toSource(sourceUrl).name; // a source without a name is called by its link
   const others = "posts" in one ? ` +${one.sources - 1}` : "";
   return {
     title: one.title,
