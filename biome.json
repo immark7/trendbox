@@ -20,7 +20,7 @@
   },
   "overrides": [
     {
-      "includes": ["src/core/**"],
+      "includes": ["src/utils/**"],
       "linter": {
         "rules": {
           "style": {
@@ -29,8 +29,28 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["../*/**", "../*.ts"],
-                    "message": "core knows no other layer"
+                    "group": ["../**"],
+                    "message": "utils know nothing of trendbox"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/data/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["../**", "!../utils/**"],
+                    "message": "data knows only utils"
                   }
                 ]
               }
@@ -49,54 +69,8 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["../*/**", "!../core/**", "../*.ts", "./*.ts", "!./provider.ts"],
-                    "message": "a provider knows provider.ts, utils and core, and no other provider"
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "includes": ["src/providers/utils/**"],
-      "linter": {
-        "rules": {
-          "style": {
-            "noRestrictedImports": {
-              "level": "error",
-              "options": {
-                "patterns": [
-                  {
-                    "group": ["../../*/**", "!../../core/**", "../../*.ts", "../*.ts", "!../provider.ts"],
-                    "message": "what providers share knows provider.ts and core"
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "includes": ["src/ranking/heat.ts", "src/ranking/story.ts"],
-      "linter": {
-        "rules": {
-          "style": {
-            "noRestrictedImports": {
-              "level": "error",
-              "options": {
-                "patterns": [
-                  {
-                    "group": [
-                      "../commands/**",
-                      "../core/**",
-                      "../history/**",
-                      "../reading/**",
-                      "../providers/index.ts"
-                    ],
-                    "message": "these only calculate"
+                    "group": ["../**", "!../data/**", "!../utils/**", "./*.ts", "!./provider.ts"],
+                    "message": "a provider knows no other provider; what they share is in shared/"
                   }
                 ]
               }

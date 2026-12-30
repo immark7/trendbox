@@ -1,7 +1,7 @@
 # trendbox: repository rules
 
-Commands are in `README.md`. TypeScript, ESM, Node 24.15 or later. An import goes only down this list; `pnpm check` fails on
-most that go up, and on any circle.
+Commands are in `README.md`. TypeScript, ESM, Node 24.15 or later, Linux and macOS. An import goes only down this list. `pnpm check`
+fails on any circle, and when `providers/`, `data/` or `utils/` reaches further than it may.
 
 | Path | Owns |
 | --- | --- |
@@ -9,9 +9,9 @@ most that go up, and on any circle.
 | `src/commands/` | One file a command: `hot.ts`, `find.ts`, `scan.ts`, `config.ts` |
 | `src/ranking/` | `heat.ts` how hot a post is, `story.ts` which posts are one story, `rank.ts` both put in order. It only calculates |
 | `src/reading/` | `read.ts` many sources at once, `texts.ts` what is said in hot posts, `titles.ts` titles as written. Knows no site |
-| `src/history.ts` | The scan files, a file a day: all that is ever kept, and `hot` answers from them alone. Only it runs git, and it only pulls |
-| `src/providers/` | One file a site. `provider.ts` is the interface, `index.ts` the list. A provider never imports another; what they share is in `utils/` |
-| `src/core/` | The config, the list of topics, cleaning of text, the hour's cache, HTTP, yt-dlp, failures |
+| `src/providers/` | One file a site. `provider.ts` is the interface, `index.ts` the list. A provider never imports another; what they share, as yt-dlp and feeds, is in `shared/` |
+| `src/data/` | What trendbox knows and keeps: `config.ts` the sources, `topics.ts` the 17 topics, `post.ts` a post, `history.ts` the scan files, a file a day. `hot` answers from them alone. Only `history.ts` runs git, and it only pulls |
+| `src/utils/` | Tools that know nothing of posts or trends: HTTP, programs, files, the hour's cache, text, time, failures |
 | `topic-labeler/` | Writes the topics into a scan file, with a model. A package of its own, which only the scanning machine installs |
 | `scripts/` | What `pnpm try` runs |
 | `config.default.yaml` | The default sources. Every link in it must read |
