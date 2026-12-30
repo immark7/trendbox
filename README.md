@@ -76,7 +76,7 @@ one or two of the 17 topics that news agencies use:
 `politics`, `religion`, `science`, `society`, `sport`, `weather`
 
 - A free [model](https://huggingface.co/classla/multilingual-IPTC-news-topic-classifier) for many languages tells them, on GitHub's
-  machine: no account, no tokens, nothing to install on yours. `topics/` holds all of it.
+  machine: no account, no tokens, nothing to install on yours. `topic-labeler/` holds all of it.
 - **It is often right, not always.** On one day's news, 80% of 99 Vietnamese articles and 65% of 69 English ones had the topic of
   their newspaper section. Short titles about technology do worst. A story has the mean of its posts, which is surer than one post.
 - `share` in the JSON tells how sure it is, from 0 to 1.
@@ -94,7 +94,7 @@ over all of those days, and lets several programs ask with `--saved` for one sca
 ```
 
 Or let GitHub scan, and no machine of yours has to be on. [scan.yml](.github/workflows/scan.yml) runs `trendbox scan` twice a day
-in a copy of this repository, a private one, and saves a file a day in its branch `data`. That branch holds your `config.yaml`, with
+in a copy of this repository and saves a file a day in its branch `data`. That branch holds your `config.yaml`, with
 the line `scans: scans` to name the folder of these files, and a `.gitignore` for `history.db`, `cache/` and `bin/`. Clone it as your
 config folder:
 
@@ -103,6 +103,20 @@ git clone -b data <your repository> ~/.config/trendbox
 ```
 
 `hot` then takes in new files by itself, with or without `--saved`. A change to your sources counts for the scan once it is pushed.
+In a public copy, everybody can read that branch.
+
+## The scans, open to use
+
+The scans of this repository are in its branch [`data`](https://github.com/immark7/trendbox/tree/data), mostly Vietnamese news and
+TikTok, twice a day. You can use them without trendbox. A file is a day, and a line is a post, with its topics:
+
+```bash
+curl -s https://raw.githubusercontent.com/immark7/trendbox/data/scans/2026-12-30.jsonl |
+  jq -c 'select(any(.topics[]?; .name == "health")) | {title, count, url}'
+```
+
+These are the plain counts. What did well for its own source, and which posts are one story, is what `trendbox hot` adds.
+The fields are described [there](https://github.com/immark7/trendbox/blob/data/README.md).
 
 - **gained** in the JSON is how much a post's count grew since the last earlier day it was read; null on its first day, and for a
   post that its source lists no more.
@@ -152,8 +166,8 @@ sources:
     confirms: true           # optional, see "Stories"
 ```
 
-Tags describe the source, not each post: a news channel also posts about money, which `--topic economy` finds. Three questions make good ones: which country
-or language, which topics, and what kind of source (`press`, `forum`, `creator`).
+Tags describe the source, not each post: a news channel also posts about money, which `--topic economy` finds. Three questions
+make good ones: which country or language, which topics, and what kind of source (`press`, `forum`, `creator`).
 
 ## Links it reads
 
@@ -171,16 +185,16 @@ link.
 ## What the numbers mean
 
 - **place** (`3 of 140`): the post's place by count among the recent posts of its own source: the last 150 of a TikTok account,
-  30 of a YouTube channel, all that a feed lists, and with them the saved ones of the days you ask for. **Hot** is the best tenth, when it also has at least twice the source's
-  normal. Times the normal alone does not compare: one news account reaches 5x with every tenth post, another 99x.
+  30 of a YouTube channel, all that a feed lists, and with them the saved ones of the days you ask for. **Hot** is the best
+  tenth, when it also has at least twice the source's normal. Times the normal alone does not compare: one news account reaches 5x with every tenth post, another 99x.
 - **thin**: posts with views for the best tenth, but under 5 likes, comments and shares together per 1,000 views. Most are
   advertisements; bought views would look the same, and now and then a real post does. They are listed apart, in the JSON, and
   do not count for places. Only where the site gives likes, which is TikTok.
 - **heat** (`12.4x`): the post's count over the source's normal. The normal is the median count of the *older half* of its
   recent posts, for a post of an hour ago has not gathered its views yet. `find` shows a video as hot from 2x.
+- **normal** is that number. Read both: 280x of a normal of 200 is still a small video.
 - **text** in the JSON is the start of what a post says beside its title: a feed's summary, or the words spoken.
 - **topics** is what it is about, at most two, the surest first.
-- **normal** is that number. Read both: 280x of a normal of 200 is still a small video.
 - **likes, comments, shares, saves** are in the JSON where the site lists them: all four for TikTok, comments for Hacker News.
 - Posts of a source with fewer than 10 counts have no place and no heat. They are listed apart, newest first.
 - A forum's feed often dates a thread by its last reply. Where trendbox knows that, the age is `?`, and `--days` cannot
@@ -192,6 +206,7 @@ link.
 Needs Node 24.15 or later. Until the first release, from a copy of this repository:
 
 ```bash
+git clone https://github.com/immark7/trendbox && cd trendbox
 pnpm install && pnpm build && npm install -g .
 ```
 
