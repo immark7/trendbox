@@ -23,12 +23,11 @@ HOT, the best tenth of each source
 
 ```bash
 trendbox find home coffee     # does this topic pull viewers, and which videos did best?
-trendbox hot                  # every source of your config
+trendbox scan                 # read every source of your config, and save the day
+trendbox hot                  # what did best in the scans, at once
 trendbox hot --tag vn,news    # only the sources that have both tags
 trendbox hot --topic health   # only what is about health, from any source
-trendbox hot --saved          # everything from the scans before, at once and without reading a source
-trendbox hot --new            # only what it has not shown you yet, for a daily look
-trendbox hot <link>           # any link, in no config
+trendbox hot <link>           # any link, read now; no scan needed
 trendbox config               # your sources, their tags, and the file they are in
 ```
 
@@ -37,8 +36,6 @@ trendbox config               # your sources, their tags, and the file they are 
 | `--tag <tags>` | `hot` only: sources that have all these tags | every source |
 | `--topic <topics>` | `hot` only: stories and posts about one of these [topics](#topics-what-it-is-about) | every topic |
 | `--days <n>` | Only posts of the last n days | 7 for `hot`, 30 for `find` |
-| `--new` | `hot` only: posts that no earlier run with `--new` gave. What the table had no room for comes next time | |
-| `--saved` | `hot` only: answer from the scans before and read no source | |
 | `--json` | One JSON object, not shortened, for programs and agents | |
 
 The table leaves posts out to stay short: at most 3 a source and 20 a part. The JSON has all of them.
@@ -59,9 +56,8 @@ STORIES, by how many of the sources that carry them they did well in
   each time, and a view is not a reply.
 - Posts belong together when they share rare words and are at most 3 days apart. It is counting, with no AI, so it costs nothing and
   gives the same answer each time. In a test week about 7 of 10 were cleanly one story: **read the titles** before you use one.
-- A caption often does not say what a post is about, so the words spoken in each hot TikTok post are read too, once, where TikTok has
-  written them down. That takes about 3 seconds a post: minutes on the first scan, little on a daily one. With fewer than 3 sources
-  it is left out.
+- A caption often does not say what a post is about, so a scan also reads the words spoken in each hot TikTok post, once, where
+  TikTok has written them down. That takes about 3 seconds a post: minutes on the first scan, little on a daily one.
 - Sources with the same `name` count as one, so give a paper's account and its feeds one name.
 - `confirms: true` on a source means that its posts only add to stories, and are not shown alone. It suits the feeds of newspapers,
   which say what is told and not what is watched.
@@ -80,30 +76,37 @@ one or two of the 17 topics that news agencies use:
 - **It is often right, not always.** On one day's news, 80% of 99 Vietnamese articles and 65% of 69 English ones had the topic of
   their newspaper section. Short titles about technology do worst. A story has the mean of its posts, which is surer than one post.
 - `share` in the JSON tells how sure it is, from 0 to 1.
-- Posts read only on your machine have no topic yet; `hot --topic` says how many it could not judge.
+- Posts scanned on your own machine have no topic; `hot --topic` says how many it could not judge.
 - For a source on one subject, write `topic: science` in your config, and its posts all have that one.
 
-## Its memory
+## Scans: where the answers come from
 
-A busy account lists only its last few days, and its counts say nothing of yesterday. So every `hot` saves what it reads, one
-reading a day of each post, in `history.db` in the user's data folder. A scan every morning makes `--days 30` answer
-over all of those days, and lets several programs ask with `--saved` for one scan:
+`trendbox scan` reads all your sources and saves the day as a file: a line for each post, in `scans/` in the user's data folder.
+`trendbox hot` answers from these files in about 2 seconds, so any number of programs can ask without asking the sites. A busy
+account lists only its last few days, so with a scan every day `--days 30` also has what is no longer listed. Let your machine
+do it:
 
 ```text
-30 6 * * *  trendbox hot > /dev/null
+30 6 * * *  trendbox scan > /dev/null
 ```
 
 Or let GitHub scan, and no machine of yours has to be on. [scan.yml](.github/workflows/scan.yml) runs `trendbox scan` twice a day
-in a copy of this repository and saves a file a day in its branch `data`. That branch holds your `config.yaml`, with
-the line `scans: scans` to name the folder of these files, and a `.gitignore` for `history.db`, `cache/` and `bin/`. Clone it as your
+in a copy of this repository and saves the file in its branch `data`. That branch holds your `config.yaml`, with
+the line `scans: scans` to name the folder of these files, and a `.gitignore` for `cache/` and `bin/`. Clone it as your
 config folder:
 
 ```bash
 git clone -b data <your repository> ~/.config/trendbox
 ```
 
-`hot` then takes in new files by itself, with or without `--saved`. A change to your sources counts for the scan once it is pushed.
-In a public copy, everybody can read that branch.
+`hot` then fetches new files by itself. Leave the scan to GitHub: a file that you change too stops git from fetching. A change to
+your sources counts for the scan once it is pushed. In a public copy, everybody can read that branch.
+
+- **gained** in the JSON is how much a post's count grew since the last earlier day it was read; null on its first day, and for a
+  post that its source lists no more.
+- **partial** names the sources whose saved posts do not cover all the days you ask for, with the first and last day that they do.
+  Days without a scan in between are not told.
+- Nothing is ever deleted: a day of 33 sources takes about 2 MB.
 
 ## The scans, open to use
 
@@ -117,13 +120,6 @@ curl -s https://raw.githubusercontent.com/immark7/trendbox/data/scans/2026-12-30
 
 These are the plain counts. What did well for its own source, and which posts are one story, is what `trendbox hot` adds.
 The fields are described [there](https://github.com/immark7/trendbox/blob/data/README.md).
-
-- **gained** in the JSON is how much a post's count grew since the last earlier day it was read; null on its first day, and for a
-  post that its source lists no more.
-- **partial** names the sources whose saved posts do not cover all the days you ask for, with the first and last day that they do.
-  Days without a scan in between are not told.
-- Nothing is ever deleted from it: 19 busy accounts take about 100 MB a year. It cannot be made again, so back it up by copying
-  the file.
 
 ## Is a topic worth making?
 
