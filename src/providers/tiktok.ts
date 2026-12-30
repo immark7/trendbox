@@ -1,10 +1,10 @@
 /** A TikTok account. */
 
 import { setTimeout } from "node:timers/promises";
-import { RateLimit } from "../core/failure.ts";
-import { listVideos, readSpeech, type Video } from "../core/ytdlp.ts";
+import { RateLimit } from "../utils/failure.ts";
 import { isOn, type Provider } from "./provider.ts";
-import { toPost } from "./utils/video-post.ts";
+import { toPost } from "./shared/video-post.ts";
+import { listVideos, readSpeech, type Video } from "./shared/ytdlp.ts";
 
 const NEWEST = 150; // a busy account posts 25 a day, and 30 posts would be one day of it
 const PAUSE = 1; // seconds; the site gives 15 posts a request

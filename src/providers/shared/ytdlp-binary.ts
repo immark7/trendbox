@@ -1,13 +1,11 @@
-/** The yt-dlp program: the official binary, kept at its latest release, for an old one stops reading a site that has changed.
- *  Where there is no binary, the one on PATH. */
+/** The yt-dlp program: the official binary, kept at its latest release, for an old one stops reading a site that has changed. */
 
 import { createHash } from "node:crypto";
 import { readFileSync, statSync, utimesSync } from "node:fs";
 import { join } from "node:path";
-import { Failure } from "./failure.ts";
-import { fetchBytes } from "./http.ts";
-import { findOnPath } from "./process.ts";
-import { dataDir, writeWhole } from "./storage.ts";
+import { Failure } from "../../utils/failure.ts";
+import { fetchBytes } from "../../utils/http.ts";
+import { dataDir, writeWhole } from "../../utils/storage.ts";
 
 const RELEASE = "https://github.com/yt-dlp/yt-dlp/releases/latest/download/";
 const FRESH = 24 * 3600 * 1000; // milliseconds until it is asked again whether there is a newer release
@@ -17,8 +15,6 @@ const ASSETS: Record<string, string> = {
   "linux arm64": "yt-dlp_linux_aarch64",
   "darwin x64": "yt-dlp_macos",
   "darwin arm64": "yt-dlp_macos",
-  "win32 x64": "yt-dlp.exe",
-  "win32 arm64": "yt-dlp_arm64.exe",
 };
 
 let ready: Promise<string> | undefined;
@@ -31,13 +27,11 @@ export function ytDlpPath(): Promise<string> {
 async function findProgram(): Promise<string> {
   const asset = ASSETS[`${process.platform} ${process.arch}`];
   if (asset) return keepLatest(asset);
-  const installed = findOnPath("yt-dlp");
-  if (installed) return installed;
-  throw new Failure("setup", `no yt-dlp binary for ${process.platform} ${process.arch}`, "install yt-dlp");
+  throw new Failure("setup", `no yt-dlp for ${process.platform} ${process.arch}`, "use Linux or macOS");
 }
 
 async function keepLatest(asset: string): Promise<string> {
-  const file = join(dataDir("bin"), process.platform === "win32" ? "yt-dlp.exe" : "yt-dlp");
+  const file = join(dataDir("bin"), "yt-dlp");
   const checkedAt = statSync(file, { throwIfNoEntry: false })?.mtimeMs;
   if (checkedAt && Date.now() - checkedAt < FRESH) return file;
   try {

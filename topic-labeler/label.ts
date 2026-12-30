@@ -4,9 +4,9 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { env, pipeline, type TextClassificationOutput } from "@huggingface/transformers";
-import { writeWhole } from "../src/core/storage.ts";
-import { cutText } from "../src/core/text.ts";
-import { chooseTopics, type Topic, type TopicName } from "../src/core/topics.ts";
+import { chooseTopics, type Topic, type TopicName } from "../src/data/topics.ts";
+import { writeWhole } from "../src/utils/storage.ts";
+import { cutText } from "../src/utils/text.ts";
 
 const MODEL = "onnx-community/multilingual-IPTC-news-topic-classifier-ONNX";
 const REVISION = "3caaf3f1122ed863bd599878c73ab9e08b144a90";

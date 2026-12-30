@@ -2,8 +2,8 @@
 
 import { decodeHTML } from "entities";
 import { parseFeed } from "feedsmith";
-import { Failure } from "../../core/failure.ts";
-import type { Post } from "../provider.ts";
+import type { Post } from "../../data/post.ts";
+import { Failure } from "../../utils/failure.ts";
 
 /** The posts of the feed `text`. A forum's feed also says how many replies each has. */
 export function parsePosts(text: string): Post[] {

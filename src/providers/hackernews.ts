@@ -1,7 +1,7 @@
 /** The front page of Hacker News. */
 
 import { z } from "zod";
-import { fetchJson } from "../core/http.ts";
+import { fetchJson } from "../utils/http.ts";
 import type { Provider } from "./provider.ts";
 
 const API = "https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=30";

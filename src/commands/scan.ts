@@ -1,11 +1,11 @@
 /** `scan`: reads every source of the config and saves the day, for `hot` on this machine or any other. */
 
-import { readConfig } from "../core/config.ts";
-import type { Failed } from "../core/failure.ts";
-import { pullScans, recallPosts, savePosts, saveTexts } from "../history.ts";
+import { readConfig } from "../data/config.ts";
+import { pullScans, recallPosts, savePosts, saveTexts } from "../data/history.ts";
 import { rankPosts } from "../ranking/rank.ts";
 import { readSources } from "../reading/read.ts";
 import { readTexts } from "../reading/texts.ts";
+import type { Failed } from "../utils/failure.ts";
 
 export interface Scanned {
   file: string;

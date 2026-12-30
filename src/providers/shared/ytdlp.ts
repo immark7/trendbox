@@ -3,9 +3,9 @@
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
-import { Failure, RateLimit } from "./failure.ts";
-import { run } from "./process.ts";
-import { dataDir } from "./storage.ts";
+import { Failure, RateLimit } from "../../utils/failure.ts";
+import { run } from "../../utils/process.ts";
+import { dataDir } from "../../utils/storage.ts";
 import { ytDlpPath } from "./ytdlp-binary.ts";
 
 const PATIENCE = 60_000; // milliseconds for one channel or video

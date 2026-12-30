@@ -1,8 +1,8 @@
 /** Any other link: a feed, or a page that names its feed. */
 
-import { fetchText } from "../core/http.ts";
+import { fetchText } from "../utils/http.ts";
 import type { Provider } from "./provider.ts";
-import { parsePosts } from "./utils/feed-posts.ts";
+import { parsePosts } from "./shared/feed-posts.ts";
 
 export const feed: Provider = {
   name: "feed",

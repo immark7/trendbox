@@ -1,15 +1,16 @@
 /** `find`: how a topic does for the channels that cover it, and which of its videos did best, from channels nobody had to
  *  name. */
 
-import { remember } from "../core/cache.ts";
-import type { Source } from "../core/config.ts";
-import { type Failed, Failure } from "../core/failure.ts";
+import type { Source } from "../data/config.ts";
+import type { Post } from "../data/post.ts";
 import { searchPosts } from "../providers/index.ts";
-import type { Found as FoundPost, Post } from "../providers/provider.ts";
+import type { Found as FoundPost } from "../providers/provider.ts";
 import { findNormal } from "../ranking/heat.ts";
 import { byAge, chooseRecent, HOT, isRecent, type RatedPost, ratePosts } from "../ranking/rank.ts";
 import { readSources } from "../reading/read.ts";
 import { restoreTitles } from "../reading/titles.ts";
+import { remember } from "../utils/cache.ts";
+import { type Failed, Failure } from "../utils/failure.ts";
 
 const SEEN = 1000; // with fewer views, many times the normal of a tiny channel is still nobody
 const SMALL = 100; // a normal under this jumps many times by chance

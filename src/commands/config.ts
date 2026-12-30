@@ -1,6 +1,6 @@
 /** `config`: which sources there are, by which tags, and in which file. */
 
-import { type Config, createConfig, readConfig } from "../core/config.ts";
+import { type Config, createConfig, readConfig } from "../data/config.ts";
 
 export interface ConfigReport extends Config {
   /** How many sources have each tag, the most used first. */

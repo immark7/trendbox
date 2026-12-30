@@ -1,9 +1,9 @@
 /** What is said in the best posts, for a caption often does not say what the post is about. */
 
 import { setTimeout } from "node:timers/promises";
-import { type Failed, Failure, RateLimit } from "../core/failure.ts";
+import type { Post } from "../data/post.ts";
 import { findProvider } from "../providers/index.ts";
-import type { Post } from "../providers/provider.ts";
+import { type Failed, Failure, RateLimit } from "../utils/failure.ts";
 
 const PAUSE = 1000; // milliseconds between two posts
 const PATIENCE = 3; // failures in a row; one can be a post that was taken down, more are the site

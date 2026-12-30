@@ -21,7 +21,6 @@ export function dataDir(...parts: string[]): string {
 }
 
 function userDataDir(): string {
-  if (process.platform === "win32") return process.env.LOCALAPPDATA ?? join(homedir(), "AppData", "Local");
   if (process.platform === "darwin") return join(homedir(), "Library", "Application Support");
   return process.env.XDG_DATA_HOME || join(homedir(), ".local", "share");
 }

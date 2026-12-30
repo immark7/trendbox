@@ -3,9 +3,9 @@
 import type { ConfigReport } from "./commands/config.ts";
 import type { Found, Topic as Measured } from "./commands/find.ts";
 import type { Scanned } from "./commands/scan.ts";
-import type { Failed } from "./core/failure.ts";
-import type { Topic, TopicName } from "./core/topics.ts";
+import type { Topic, TopicName } from "./data/topics.ts";
 import type { RankedPost, Ranking, RatedPost, Reach, Story } from "./ranking/rank.ts";
+import type { Failed } from "./utils/failure.ts";
 
 const TITLE = 60;
 const SOURCE = 18;

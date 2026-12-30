@@ -1,10 +1,10 @@
 /** Reading many sources at once. */
 
-import { remember } from "../core/cache.ts";
-import type { Source } from "../core/config.ts";
-import { type Failed, Failure } from "../core/failure.ts";
+import type { Source } from "../data/config.ts";
+import type { Post } from "../data/post.ts";
 import { findProvider } from "../providers/index.ts";
-import type { Post } from "../providers/provider.ts";
+import { remember } from "../utils/cache.ts";
+import { type Failed, Failure } from "../utils/failure.ts";
 
 interface Read {
   source: Source;

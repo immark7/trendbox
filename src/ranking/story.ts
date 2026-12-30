@@ -1,8 +1,8 @@
 /** Which posts tell the same story: those that share rare words and are close in time. No model, only counting. */
 
-import type { Post } from "../providers/provider.ts";
+import type { Post } from "../data/post.ts";
+import { DAY } from "../utils/time.ts";
 
-const DAY = 24 * 3600_000;
 const GAP = 3; // days between two posts; the same words later are more often another event
 const LINE = 0.28; // the likeness, of 0 to 1, from which two groups are one story
 const SHARED = 3; // terms that some two posts of them share

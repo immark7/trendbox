@@ -9,7 +9,7 @@ source**, never with the views of others.
 
 ## Install
 
-Needs Node 24.15 or later.
+Needs Node 24.15 or later, on Linux or macOS.
 
 ```bash
 git clone https://github.com/immark7/trendbox && cd trendbox
