@@ -6,6 +6,7 @@ import { DatabaseSync } from "node:sqlite";
 import type { Source } from "./core/config.ts";
 import { Failure } from "./core/failure.ts";
 import { dataDir } from "./core/storage.ts";
+import type { Topic } from "./core/topics.ts";
 import type { Post } from "./providers/provider.ts";
 
 const PATIENCE = 10_000; // milliseconds to wait for another scan that is saving
@@ -29,9 +30,15 @@ const STEPS = [
   ) WITHOUT ROWID;`,
   "ALTER TABLE post ADD text TEXT", // null while nobody asked for it
   "CREATE TABLE file (name TEXT PRIMARY KEY, size INTEGER NOT NULL)", // the scans taken in from other machines
+  "ALTER TABLE post ADD topics TEXT", // as JSON; null while they are not known
 ];
 
-export interface SavedPost extends Post {
+/** A post with what it is about, once that is known. */
+export interface KnownPost extends Post {
+  topics?: Topic[];
+}
+
+export interface SavedPost extends KnownPost {
   /** Its count less that of the last earlier day it was read; null without one, or when the last scan did not list it. */
   gained: number | null;
 }
@@ -46,44 +53,46 @@ export interface Saved {
 }
 
 /** Keeps one reading a day of each post: a later one of the same day takes its place. */
-export function savePosts(read: { source: Pick<Source, "url">; posts: Post[] }[], day = toDay(Date.now())): void {
+export function savePosts(read: { source: Pick<Source, "url">; posts: KnownPost[] }[], day = toDay(Date.now())): void {
   using db = open();
   const keepPost = db.prepare(`
-    INSERT INTO post (source, url, title, text, published_at, unit) VALUES (?, ?, ?, ?, ?, ?)
+    INSERT INTO post (source, url, title, text, topics, published_at, unit) VALUES (?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT DO UPDATE SET
       title = excluded.title, text = coalesce(excluded.text, text), unit = excluded.unit,
-      published_at = coalesce(excluded.published_at, published_at)
+      topics = coalesce(excluded.topics, topics), published_at = coalesce(excluded.published_at, published_at)
     RETURNING id`);
   const keepReading = db.prepare("REPLACE INTO reading VALUES (?, ?, ?, ?, ?, ?, ?)");
   inOneStep(db, () => {
     // sites list the newest first, and the newest gets the highest id
     for (const { source, posts } of read)
-      for (const { url, title, text, publishedAt, unit, count, likes, comments, shares, saves } of posts.toReversed()) {
-        const { id } = keepPost.get(source.url, url, title, text ?? null, publishedAt && +publishedAt, unit) as {
-          id: number;
-        };
+      for (const { url, title, text, topics, publishedAt, unit, count, ...counts } of posts.toReversed()) {
+        const { likes, comments, shares, saves } = counts;
+        const about = topics ? JSON.stringify(topics) : null;
+        const time = publishedAt && +publishedAt;
+        const { id } = keepPost.get(source.url, url, title, text ?? null, about, time, unit) as { id: number };
         keepReading.run(id, day, count, likes ?? null, comments ?? null, shares ?? null, saves ?? null);
       }
   });
 }
 
-/** Keeps what is said in the post at `url`, empty for nothing, so that it is asked for once. */
+/** Keeps what is said in the post at `url`, empty for nothing, so that it is asked for once. Its topics were told
+ *  without these words, so they are to be told again. */
 export function saveText(url: string, text: string): void {
   using db = open();
-  db.prepare("UPDATE post SET text = ? WHERE url = ?").run(text, url);
+  db.prepare("UPDATE post SET text = ?, topics = NULL WHERE url = ?").run(text, url);
 }
 
-/** The posts of the source at `url` that were read today, newest first. */
-export function readToday(url: string): Post[] {
+/** The posts of `source` that were read today, newest first. */
+export function readToday(source: Source): KnownPost[] {
   using db = open();
   const today = toDay(Date.now());
   const rows = db
     .prepare(
       "SELECT *, NULL AS gained FROM post JOIN reading ON post = id WHERE source = ? AND day = ? ORDER BY id DESC",
     )
-    .all(url, today) as unknown as Row[];
+    .all(source.url, today) as unknown as Row[];
   return rows.map((row) => {
-    const { gained, ...post } = toPost(row, today);
+    const { gained, ...post } = toPost(source, row, today);
     return post;
   });
 }
@@ -127,7 +136,7 @@ export function recallPosts(sources: Source[], days: number): Saved[] {
     const rows = findPosts.all({ source: source.url, from, last }) as unknown as Row[];
     if (!rows.length) return [];
     const start = findStart.get(source.url, first) as { since: string } | undefined;
-    return [{ source, posts: rows.map((row) => toPost(row, last)), since: start?.since ?? first, until: last }];
+    return [{ source, posts: rows.map((row) => toPost(source, row, last)), since: start?.since ?? first, until: last }];
   });
 }
 
@@ -135,6 +144,7 @@ interface Row {
   url: string;
   title: string;
   text: string | null;
+  topics: string | null;
   published_at: number | null;
   unit: Post["unit"];
   day: string;
@@ -146,11 +156,13 @@ interface Row {
   gained: number | null;
 }
 
-function toPost({ published_at, day, gained, ...row }: Row, last: string): SavedPost {
+function toPost(source: Source, { published_at, day, gained, ...row }: Row, last: string): SavedPost {
+  const topics = row.topics ? (JSON.parse(row.topics) as Topic[]) : undefined;
   return {
     title: row.title,
     url: row.url,
     text: row.text ?? undefined,
+    topics: source.topic ? [{ name: source.topic, share: 1 }] : topics,
     publishedAt: published_at === null ? null : new Date(published_at),
     count: row.count,
     unit: row.unit,

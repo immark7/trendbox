@@ -3,6 +3,7 @@
 import { readConfig, type Source, toSource } from "../core/config.ts";
 import { Failure } from "../core/failure.ts";
 import { dropSeen } from "../core/seen.ts";
+import type { Topic, TopicName } from "../core/topics.ts";
 import { recallPosts, type Saved, savePosts, toDay } from "../history.ts";
 import { takeScans } from "../scans.ts";
 import { findStories } from "../story.ts";
@@ -10,6 +11,7 @@ import {
   byAge,
   CARRY,
   chooseRecent,
+  isAbout,
   type RankedPost,
   type Ranking,
   type Reach,
@@ -22,6 +24,8 @@ import { restoreTitles } from "./titles.ts";
 
 export interface HotOptions {
   tag: string[];
+  /** Only what is about one of these. */
+  topic: TopicName[];
   days: number;
   /** Only posts that no earlier run with it gave. */
   new?: boolean;
@@ -34,10 +38,10 @@ const DAY = 24 * 3600_000;
 /** Reads `links`, or the sources of the config when there are none. */
 export async function findHot(
   links: string[],
-  { tag: tags, days, new: onlyNew, saved: onlySaved }: HotOptions,
+  { tag: tags, topic: topics, days, new: onlyNew, saved: onlySaved }: HotOptions,
 ): Promise<Ranking> {
-  if (links.length && tags.length)
-    throw new Failure("usage", "a link has no tags", "give links, or --tag for the sources of the config");
+  if (links.length && (tags.length || topics.length))
+    throw new Failure("usage", "a link has no tags or topics", "give links, or these for the sources of the config");
   const sources = links.length ? [...new Set(links)].map(toSource) : chooseSources(tags);
   const missed = links.length ? undefined : await takeScans();
   const failed = onlySaved ? [] : await scan(sources, days);
@@ -45,8 +49,11 @@ export async function findHot(
   const saved = recallPosts(sources, days);
   if (onlySaved) failed.push(...findUnsaved(sources, saved));
   const ranked = rankSaved(saved, days);
-  const give = (posts: RankedPost[]) => restoreTitles(onlyNew ? dropSeen(posts) : posts);
-  const stories = rankStories(findStories(ranked.posts));
+  const choose = <T extends { topics?: Topic[] }>(all: T[]) =>
+    topics.length ? all.filter((one) => isAbout(one, topics)) : all;
+  const give = (posts: RankedPost[]) => restoreTitles(choose(onlyNew ? dropSeen(posts) : posts));
+  const stories = choose(rankStories(findStories(ranked.posts))); // chosen last, so a story has the same posts for any topic
+  if (topics.length) failed.push(...findUnknown([...ranked.hot, ...ranked.unranked]));
   return {
     // one that goes on is given again as long as it has a new post
     stories: onlyNew ? stories.filter(({ posts }) => dropSeen(posts).length) : stories,
@@ -89,6 +96,13 @@ function findUnsaved(sources: Source[], saved: Saved[]): Failed[] {
   if (!saved.length) throw new Failure("source", message, hint);
   const known = new Set(saved.map(({ source }) => source));
   return sources.filter((source) => !known.has(source)).map(({ name, url }) => ({ source: name, url, message, hint }));
+}
+
+/** Tells of the posts that `--topic` cannot find. */
+function findUnknown(posts: RankedPost[]): Failed[] {
+  const unknown = posts.filter(({ topics }) => !topics).length;
+  const message = `not known yet for ${unknown} of ${posts.length} posts`;
+  return unknown ? [{ source: "topics", url: "", message, hint: "without --topic they are listed" }] : [];
 }
 
 /** Those saved only from a later day than asked for, or not read today. */

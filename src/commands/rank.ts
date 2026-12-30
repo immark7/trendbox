@@ -2,6 +2,7 @@
 
 import { stripVTControlCharacters } from "node:util";
 import type { Source } from "../core/config.ts";
+import { chooseTopics, TOPICS, type Topic, type TopicName } from "../core/topics.ts";
 import { findNormal, findPlaces, isThin } from "../heat.ts";
 import type { SavedPost } from "../history.ts";
 import type { Post } from "../providers/provider.ts";
@@ -34,6 +35,8 @@ export interface RankedPost extends RatedPost {
   of: number;
   /** How much its count grew since the last earlier day it was read; null when that is not known. */
   gained: number | null;
+  /** What it is about; left out while that is not known. */
+  topics?: Topic[];
 }
 
 /** An event that several sources tell of. */
@@ -44,6 +47,8 @@ export interface Story {
   sources: number;
   /** In how many of them a post about it is in the best third. */
   wellIn: number;
+  /** What it is about, by all its posts together; empty while that is not known. */
+  topics: Topic[];
   /** The best placed first, those without a place last. */
   posts: RankedPost[];
 }
@@ -113,10 +118,24 @@ export function rankStories(groups: RankedPost[][]): Story[] {
     .map((group) => {
       const posts = group.sort((a, b) => shareOf(a) - shareOf(b));
       const wellIn = countSources(posts.filter((post) => shareOf(post) <= WELL));
-      return { title: posts[0]!.title, sources: countSources(posts), wellIn, posts };
+      return { title: posts[0]!.title, sources: countSources(posts), wellIn, topics: addTopics(posts), posts };
     })
     .filter(({ sources, wellIn }) => sources >= CARRY && wellIn >= DID_WELL)
     .sort((a, b) => b.wellIn - a.wellIn || shareOf(a.posts[0]!) - shareOf(b.posts[0]!) || b.sources - a.sources);
+}
+
+/** The mean of the topics of `posts`: one post alone is often taken for another subject. */
+function addTopics(posts: RankedPost[]): Topic[] {
+  const known = posts.flatMap(({ topics }) => (topics ? [topics] : []));
+  const all = TOPICS.map((name) => {
+    const shares = known.flat().filter((topic) => topic.name === name);
+    return { name, share: shares.reduce((sum, { share }) => sum + share, 0) / known.length };
+  });
+  return known.length ? chooseTopics(all) : [];
+}
+
+export function isAbout({ topics = [] }: { topics?: Topic[] }, names: TopicName[]): boolean {
+  return topics.some(({ name }) => names.includes(name));
 }
 
 /** The share of its source that is placed as well or better; above 1 when it has no place. */

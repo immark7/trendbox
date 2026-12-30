@@ -8,6 +8,7 @@ import { LineCounter, parseDocument } from "yaml";
 import { z } from "zod";
 import { Failure } from "./failure.ts";
 import { ownConfigFile } from "./storage.ts";
+import { TopicName } from "./topics.ts";
 
 const DEFAULT = fileURLToPath(new URL("../../config.default.yaml", import.meta.url));
 
@@ -18,6 +19,8 @@ const Source = z
     url: Url,
     name: z.string().min(1).optional(),
     tags: z.array(Tag).default([]),
+    /** The one subject of all its posts; without it, each post has its own. */
+    topic: TopicName.optional(),
     /** Its posts only add to the stories of others; alone they are not shown. */
     confirms: z.boolean().optional(),
   })

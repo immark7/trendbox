@@ -8,6 +8,7 @@ import { readConfig } from "./core/config.ts";
 import { Failure } from "./core/failure.ts";
 import { run } from "./core/process.ts";
 import { writeWhole } from "./core/storage.ts";
+import { Topic } from "./core/topics.ts";
 import { hasFile, keepFile, readToday, savePosts, toDay } from "./history.ts";
 
 const PATIENCE = 30_000; // milliseconds for git
@@ -19,6 +20,7 @@ const Line = z.object({
   title: z.string(),
   url: z.string(),
   text: z.string().optional(),
+  topics: z.array(Topic).optional(),
   publishedAt: z.coerce.date().nullable(),
   count: z.number().nullable(),
   unit: z.enum(["views", "points", "searches", "replies"]),
@@ -32,7 +34,7 @@ const Line = z.object({
 export async function takeScans(): Promise<string | undefined> {
   const { scans } = readConfig();
   if (!scans) return;
-  const problem = existsSync(join(scans, `${toDay(Date.now())}.jsonl`)) ? undefined : await pull(scans);
+  const problem = await pull(scans);
   for (const name of existsSync(scans) ? readdirSync(scans).sort() : []) {
     const day = FILE.exec(name)?.[1];
     const size = statSync(join(scans, name)).size;
@@ -53,7 +55,9 @@ export async function takeScans(): Promise<string | undefined> {
 export function writeScan(): { file: string; posts: number } {
   const { scans, sources, file: config } = readConfig();
   if (!scans) throw new Failure("usage", `${config} names no folder for scans`, "add to it: scans: scans");
-  const lines = sources.flatMap(({ url }) => readToday(url).map((post) => JSON.stringify({ source: url, ...post })));
+  const lines = sources.flatMap((source) =>
+    readToday(source).map((post) => JSON.stringify({ source: source.url, ...post })),
+  );
   const file = join(scans, `${toDay(Date.now())}.jsonl`);
   writeWhole(file, Buffer.from(`${lines.join("\n")}\n`));
   return { file, posts: lines.length };

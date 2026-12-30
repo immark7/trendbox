@@ -118,10 +118,10 @@ function formatAge(date: Date | null): string {
 
 function formatStories(stories: Story[], more: string): string {
   if (!stories.length) return "";
-  const rows = stories.map(({ title, sources, wellIn, posts: [best, ...others] }) =>
+  const rows = stories.map(({ title, sources, wellIn, topics, posts: [best, ...others] }) =>
     [
       `${`${wellIn} of ${sources}`.padStart(9)}  best ${best!.place} of ${best!.of}`.padEnd(34) + cut(title),
-      `${" ".repeat(34)}${best!.source}  ${best!.url}  and ${others.length} more`,
+      `${`  ${topics.map(({ name }) => name).join(", ")}`.padEnd(34)}${best!.source}  ${best!.url}  and ${others.length} more`,
     ].join("\n"),
   );
   const heading = "STORIES, by how many of the sources that carry them they did well in";
