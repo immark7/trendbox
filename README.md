@@ -73,7 +73,7 @@ git clone -b data <your repository> ~/.config/trendbox
 
 `hot` then fetches new scans by itself.
 
-**The scans here are open too**, mostly Vietnamese news and TikTok. Here is
+**The scans here are open too**, mostly Vietnamese news and TikTok: [a file a day](https://github.com/immark7/trendbox/tree/data/scans). Here is
 [what is in a file](https://github.com/immark7/trendbox/blob/data/README.md).
 
 ## Good to know
