@@ -1,0 +1,9 @@
+{
+  "name": "trendbox-topics",
+  "private": true,
+  "description": "Tells the topics of the posts in a scan with a model. Apart from trendbox, so that only the machine that scans installs it",
+  "type": "module",
+  "dependencies": {
+    "@huggingface/transformers": "^4.4.0"
+  }
+}

@@ -14,6 +14,7 @@ import { findHot, type HotOptions } from "./commands/hot.ts";
 import { scanAll } from "./commands/scan.ts";
 import { Failure } from "./core/failure.ts";
 import { markSeen } from "./core/seen.ts";
+import { TopicName } from "./core/topics.ts";
 import { chooseShown, formatConfig, formatFound, formatRanking, formatScan, shorten } from "./format.ts";
 
 const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as {
@@ -32,7 +33,8 @@ program
   .command("hot")
   .description("show the best recent posts of each of your sources, or of the links you give")
   .argument("[link...]", "a TikTok or YouTube channel, Hacker News, Google Trends, or any feed")
-  .option("--tag <tags>", "only sources that have all these tags, as in vn,news", toTags, [])
+  .option("--tag <tags>", "only sources that have all these tags, as in vn,news", toList, [])
+  .option("--topic <topics>", "only what is about one of these, as in health,science", toTopics, [])
   .option("--days <n>", "only posts of the last n days", toCount, 7)
   .option("--new", "only posts that no earlier run with --new showed")
   .option("--saved", "answer at once from the scans before, and read no source")
@@ -79,10 +81,18 @@ function toCount(value: string): number {
   return Number(value);
 }
 
-function toTags(value: string): string[] {
-  const tags = value.split(",").map((tag) => tag.trim());
-  if (tags.includes("")) throw new InvalidArgumentError("Give tags with a comma between them.");
-  return tags;
+function toList(value: string): string[] {
+  const names = value.split(",").map((name) => name.trim());
+  if (names.includes("")) throw new InvalidArgumentError("Give names with a comma between them.");
+  return names;
+}
+
+function toTopics(value: string): TopicName[] {
+  return toList(value).map((name) => {
+    const topic = TopicName.safeParse(name);
+    if (!topic.success) throw new InvalidArgumentError(`${name}: ${topic.error.issues[0]!.message}.`);
+    return topic.data;
+  });
 }
 
 function toFailure(error: unknown): Failure {
