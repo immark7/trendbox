@@ -62,10 +62,14 @@ export async function pullScans(): Promise<Failed[]> {
   const { scans } = readConfig();
   if (!scans) return [];
   const env = { ...process.env, GIT_TERMINAL_PROMPT: "0" };
-  const { code, err } = await run("git", ["-C", scans, "pull", "--ff-only", "--quiet"], env, PATIENCE);
-  if (code === 0) return [];
-  const message = err.trim().split("\n")[0] || "git took too long";
-  return [{ source: "scans of another machine", url: "", message, hint: "see the git folder" }];
+  // not `pull`: two at the same time mix up what they fetched
+  for (const command of [["fetch"], ["merge", "--ff-only", "@{upstream}"]]) {
+    const { code, err } = await run("git", ["-C", scans, ...command, "--quiet"], env, PATIENCE);
+    if (code === 0) continue;
+    const message = err.trim().split("\n")[0] || "git took too long";
+    return [{ source: "scans of another machine", url: "", message, hint: "see the git folder" }];
+  }
+  return [];
 }
 
 /** What is saved of each source for the last `days`. A source with nothing from those days is left out. */
