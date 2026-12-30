@@ -1,5 +1,5 @@
-/** Adds topics to the posts of a scan that have none yet: `node topic-labeler/label.ts <file>`. The model runs on this machine and is
- *  fetched once. trendbox itself knows only the field, so another model changes nothing but this folder. */
+/** Adds topics to the posts of a scan that have none yet: `node scripts/label-topics.ts <file>`. The model runs on this machine and is
+ *  fetched once. trendbox itself knows only the field, so another model changes nothing but this file. */
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -33,7 +33,7 @@ interface Line {
 
 const file = process.argv[2];
 if (!file) throw new Error("name the file of a scan");
-env.cacheDir = join(import.meta.dirname, "model");
+env.cacheDir = join(import.meta.dirname, "../model");
 const classify = await pipeline("text-classification", MODEL, { revision: REVISION, dtype: "int8" });
 
 const lines = readFileSync(file, "utf8")
