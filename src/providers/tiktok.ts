@@ -12,7 +12,7 @@ const WAIT = 10_000; // milliseconds; its gateway refuses a request now and then
 const TRIES = 5;
 
 export const tiktok: Provider = {
-  site: "TikTok",
+  name: "TikTok",
   owns: (url) => isOn(url, "tiktok.com"),
   async listPosts({ href }) {
     // a post there has a caption and no title: yt-dlp gives its first words as the title, and all of it as the description

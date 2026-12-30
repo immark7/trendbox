@@ -5,6 +5,7 @@ import type { Provider } from "./provider.ts";
 import { parsePosts } from "./shared/feed-posts.ts";
 
 export const googletrends: Provider = {
+  name: "Google Trends",
   owns: (url) => url.hostname === "trends.google.com",
   async listPosts(url) {
     const geo = url.searchParams.get("geo") ?? "US";

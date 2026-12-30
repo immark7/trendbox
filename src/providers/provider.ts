@@ -2,8 +2,8 @@ import type { Post } from "../data/post.ts";
 
 /** What a site can do for trendbox. How it does it is in its own file, and nowhere else. */
 export interface Provider {
-  /** What people call the site; only where many have a channel, whose name does not tell where it is. */
-  site?: string;
+  /** What people call the site. `feed` has none: its links are of any site. */
+  name?: string;
   /** Whether `url` is this provider's. The first one that says so gets it. */
   owns(url: URL): boolean;
   /** The recent posts at `url`, in the site's own order. */
