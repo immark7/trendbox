@@ -38,7 +38,7 @@ Add `--json` for all the details. Agents: see [the skill](skills/trendbox/SKILL.
 | --- | --- |
 | `HEAT` | Against its own source: `very hot` is the best 2%, `hot` the best 10%, `warm` below that |
 | `COUNT` | Views, replies or points. Not used to compare sources |
-| `SOURCE` | Who posted it. `+5` means that 5 other sources tell the same story |
+| `SOURCE` | Who posted it, and on which site. `+5` means that 5 other sources tell the same story |
 | `AGE` | `23h` or `2d` ago; `?` when the source does not say |
 
 `TOP` has the stories that do well in the most sources. In a terminal, click a title to open it.

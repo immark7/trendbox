@@ -13,6 +13,7 @@ const TRIES = 5;
 
 export const tiktok: Provider = {
   name: "tiktok",
+  site: "TikTok",
   example: "https://www.tiktok.com/@tiktok",
   owns: (url) => isOn(url, "tiktok.com"),
   async listPosts({ href }) {

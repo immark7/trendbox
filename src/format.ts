@@ -4,11 +4,12 @@ import type { ConfigReport } from "./commands/config.ts";
 import type { Found, Topic as Measured } from "./commands/find.ts";
 import type { Scanned } from "./commands/scan.ts";
 import type { Topic, TopicName } from "./data/topics.ts";
+import { findProvider } from "./providers/index.ts";
 import type { RankedPost, Ranking, RatedPost, Reach, Story } from "./ranking/rank.ts";
 import type { Failed } from "./utils/failure.ts";
 
 const TITLE = 60;
-const SOURCE = 18;
+const SOURCE = 25;
 const WIDTHS = [TITLE, 11, 13, SOURCE, 3]; // of the columns
 const VERY_HOT = 0.02; // the share of its source that a very hot post is in; the first one always is
 const HOT = 0.1;
@@ -118,13 +119,15 @@ function shorten<T extends RatedPost>(posts: T[]): T[] {
 /** A story is told by its best post, and by how many sources carry it too. */
 function toRow(one: Story | RankedPost | RatedPost): Row {
   const post = "posts" in one ? one.posts[0]! : one;
-  const { count, unit, publishedAt, source, url } = post;
+  const { count, unit, publishedAt, source, sourceUrl, url } = post;
+  const { site } = findProvider(sourceUrl);
+  const where = site && !source.includes("/") ? `${site} ${source}` : source; // a source without a name is called by its link
   const others = "posts" in one ? ` +${one.sources - 1}` : "";
   return {
     title: one.title,
     heat: tellHeat(post),
     count: count === null ? "?" : `${compact.format(count)} ${unit}`,
-    source: cut(source, SOURCE - others.length) + others,
+    source: cut(where, SOURCE - others.length) + others,
     age: formatAge(publishedAt),
     url,
     topics: ("topics" in one && one.topics) || [],
