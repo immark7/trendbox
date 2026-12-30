@@ -1,9 +1,9 @@
 /** `scan`: reads every source of the config for other machines, which take the file it writes. */
 
 import { readConfig } from "../core/config.ts";
-import { takeScans, writeScan } from "../scans.ts";
+import { takeScans, writeScan } from "../history/scan-files.ts";
+import type { Failed } from "../reading/read.ts";
 import { scan } from "./hot.ts";
-import type { Failed } from "./read.ts";
 
 export interface Scanned {
   file: string;

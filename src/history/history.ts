@@ -3,11 +3,11 @@
 
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import type { Source } from "./core/config.ts";
-import { Failure } from "./core/failure.ts";
-import { dataDir } from "./core/storage.ts";
-import type { Topic } from "./core/topics.ts";
-import type { Post } from "./providers/provider.ts";
+import type { Source } from "../core/config.ts";
+import { Failure } from "../core/failure.ts";
+import { dataDir } from "../core/storage.ts";
+import type { Topic } from "../core/topics.ts";
+import type { Post } from "../providers/provider.ts";
 
 const PATIENCE = 10_000; // milliseconds to wait for another scan that is saving
 const PINNED = 3; // old posts that a TikTok account can keep at its top; they do not tell how far back its list goes

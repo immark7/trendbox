@@ -1,16 +1,16 @@
-/** Adds topics to the posts of a scan that have none yet: `node topics/label.ts <file>`. The model runs on this machine and is
+/** Adds topics to the posts of a scan that have none yet: `node topic-labeler/label.ts <file>`. The model runs on this machine and is
  *  fetched once. trendbox itself knows only the field, so another model changes nothing but this folder. */
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { env, pipeline, type TextClassificationOutput } from "@huggingface/transformers";
 import { writeWhole } from "../src/core/storage.ts";
+import { cutText } from "../src/core/text.ts";
 import { chooseTopics, type Topic, type TopicName } from "../src/core/topics.ts";
 
 const MODEL = "onnx-community/multilingual-IPTC-news-topic-classifier-ONNX";
 const REVISION = "3caaf3f1122ed863bd599878c73ab9e08b144a90";
 const TIME = 10 * 60_000; // milliseconds; the next scan goes on with what is left
-const WORDS = 40; // of the text; more takes longer and says little more
 
 /** What the model calls them, when that is not our name. */
 const NAMES: Record<string, TopicName> = {
@@ -47,8 +47,9 @@ const start = Date.now();
 let done = 0;
 for (const line of waiting) {
   if (Date.now() - start > TIME) break;
-  const said = (line.text ?? "").split(/\s+/, WORDS).join(" ");
-  const labels = (await classify(`${line.title}. ${said}`, { top_k: 2 })) as TextClassificationOutput;
+  const labels = (await classify(`${line.title}. ${cutText(line.text ?? "")}`, {
+    top_k: 2,
+  })) as TextClassificationOutput;
   line.topics = chooseTopics(
     labels.map(({ label, score }) => ({ name: NAMES[label] ?? (label as TopicName), share: score })),
   );

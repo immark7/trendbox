@@ -1,8 +1,8 @@
 /** The titles as their authors wrote them, where a site lists them translated. */
 
+import { cleanLine } from "../core/text.ts";
 import { findProvider } from "../providers/index.ts";
 import type { Post } from "../providers/provider.ts";
-import { cleanTitle } from "./rank.ts";
 
 const AT_ONCE = 8;
 
@@ -18,7 +18,7 @@ export async function restoreTitles<T extends Post>(posts: T[]): Promise<T[]> {
       const title = await findProvider(post.url)
         .readTitle?.(post.url)
         .catch(() => null);
-      if (title) restored[at] = { ...post, title: cleanTitle(title) };
+      if (title) restored[at] = { ...post, title: cleanLine(title) };
     }
   }
 }

@@ -4,9 +4,8 @@ import { readConfig, type Source, toSource } from "../core/config.ts";
 import { Failure } from "../core/failure.ts";
 import { dropSeen } from "../core/seen.ts";
 import type { Topic, TopicName } from "../core/topics.ts";
-import { recallPosts, type Saved, savePosts, toDay } from "../history.ts";
-import { takeScans } from "../scans.ts";
-import { findStories } from "../story.ts";
+import { recallPosts, type Saved, savePosts, toDay } from "../history/history.ts";
+import { takeScans } from "../history/scan-files.ts";
 import {
   byAge,
   CARRY,
@@ -17,10 +16,11 @@ import {
   type Reach,
   rankSource,
   rankStories,
-} from "./rank.ts";
-import { type Failed, readSources } from "./read.ts";
-import { readTexts } from "./texts.ts";
-import { restoreTitles } from "./titles.ts";
+} from "../ranking/rank.ts";
+import { findStories } from "../ranking/story.ts";
+import { type Failed, readSources } from "../reading/read.ts";
+import { readTexts } from "../reading/texts.ts";
+import { restoreTitles } from "../reading/titles.ts";
 
 export interface HotOptions {
   tag: string[];

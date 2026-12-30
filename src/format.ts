@@ -2,9 +2,9 @@
 
 import type { ConfigReport } from "./commands/config.ts";
 import type { Found, Topic } from "./commands/find.ts";
-import type { RankedPost, Ranking, RatedPost, Reach, Story } from "./commands/rank.ts";
-import type { Failed } from "./commands/read.ts";
 import type { Scanned } from "./commands/scan.ts";
+import type { RankedPost, Ranking, RatedPost, Reach, Story } from "./ranking/rank.ts";
+import type { Failed } from "./reading/read.ts";
 
 const TITLE = 70;
 const ROWS = 20;

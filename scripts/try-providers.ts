@@ -1,8 +1,8 @@
 /** `pnpm try [provider…]`: reads the example of each provider for real, for sites change and no check without a network
  *  sees it. */
 
-import { findNormal } from "../src/heat.ts";
 import { providers } from "../src/providers/index.ts";
+import { findNormal } from "../src/ranking/heat.ts";
 
 const names = process.argv.slice(2);
 const chosen = providers.filter(({ name }) => !names.length || names.includes(name));

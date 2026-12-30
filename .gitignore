@@ -1,4 +1,4 @@
 node_modules/
 dist/
-topics/model/
+topic-labeler/model/
 *.tgz

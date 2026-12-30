@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "files": {
-    "includes": ["src/**", "scripts/**", "topics/*.ts", "*.json"]
+    "includes": ["src/**", "scripts/**", "topic-labeler/*.ts", "*.json"]
   },
   "formatter": {
     "indentStyle": "space",
@@ -29,7 +29,7 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["../commands/**", "../providers/**", "../*.ts"],
+                    "group": ["../*/**", "../*.ts"],
                     "message": "core knows no other layer"
                   }
                 ]
@@ -49,7 +49,7 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["../commands/**", "../*.ts", "./*.ts", "!./provider.ts"],
+                    "group": ["../*/**", "!../core/**", "../*.ts", "./*.ts", "!./provider.ts"],
                     "message": "a provider knows provider.ts, utils and core, and no other provider"
                   }
                 ]
@@ -69,7 +69,7 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["../../commands/**", "../../*.ts", "../*.ts", "!../provider.ts"],
+                    "group": ["../../*/**", "!../../core/**", "../../*.ts", "../*.ts", "!../provider.ts"],
                     "message": "what providers share knows provider.ts and core"
                   }
                 ]
@@ -80,7 +80,7 @@
       }
     },
     {
-      "includes": ["src/heat.ts", "src/story.ts"],
+      "includes": ["src/ranking/heat.ts", "src/ranking/story.ts"],
       "linter": {
         "rules": {
           "style": {
@@ -89,7 +89,13 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["./commands/**", "./core/**", "./providers/index.ts"],
+                    "group": [
+                      "../commands/**",
+                      "../core/**",
+                      "../history/**",
+                      "../reading/**",
+                      "../providers/index.ts"
+                    ],
                     "message": "these only calculate"
                   }
                 ]
